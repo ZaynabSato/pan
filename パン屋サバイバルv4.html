@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🍞 パン屋サバイバル</title>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --cream:#FFF8E7;--brown:#2C1503;
+  --amber:#D4820A;--amber-l:#F5A623;
+  --red:#B03020;--green:#2E7D52;--blue:#1565C0;--purple:#6A1B9A;
+  --gold:#B8860B;--gold-l:#FFD700;
+  --muted:#8B6B4A;--border:#D4B896;--card:#FFFDF5;
+  --shadow:rgba(44,21,3,.12);
+}
+body{background:var(--cream);color:var(--brown);font-family:'Noto Sans JP',sans-serif;
+  max-width:500px;margin:0 auto;padding-bottom:60px;min-height:100vh}
+h2{font-family:'Dela Gothic One',sans-serif}
+.hidden{display:none!important}
+
+/* ── OVERLAY ── */
+.overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+  z-index:300;padding:14px;background:rgba(0,0,0,.6);backdrop-filter:blur(3px)}
+.obox{background:var(--cream);border-radius:20px;padding:22px 18px;max-width:390px;
+  width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.45);
+  max-height:90vh;overflow-y:auto}
+.obox .em{font-size:2.8rem;line-height:1;margin-bottom:8px}
+.obox h2{font-size:1.4rem;margin-bottom:8px}
+.obox p{font-size:.86rem;line-height:1.75;color:var(--muted);margin:5px 0}
+.lesson{background:#FFF3E0;border-left:4px solid var(--amber);border-radius:10px;
+  padding:12px;margin:12px 0;text-align:left;font-size:.82rem;line-height:1.9;color:var(--brown)}
+.lesson.gold-lesson{background:#FFFDE7;border-left-color:var(--gold)}
+
+/* ── DIFFICULTY ── */
+.diff-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}
+.diff-card{border:2px solid var(--border);border-radius:12px;padding:12px 8px;
+  cursor:pointer;transition:border-color .15s,background .15s,transform .1s;
+  background:var(--card);text-align:center}
+.diff-card:hover{border-color:var(--amber);background:#FFF8E0;transform:translateY(-2px)}
+.diff-card.rich-card{border-color:var(--gold);background:linear-gradient(135deg,#FFFDE7,#FFF8DC)}
+.diff-card.rich-card:hover{border-color:var(--gold-l);background:linear-gradient(135deg,#FFF8DC,#FFEAA0)}
+.dicon{font-size:1.9rem;margin-bottom:5px}
+.dname{font-family:'Dela Gothic One',sans-serif;font-size:.82rem;margin-bottom:3px}
+.ddesc{font-size:.68rem;color:var(--muted);line-height:1.5}
+.rich-card .dname{color:var(--gold)}
+
+/* ── RICH MODE HEADER ACCENT ── */
+.rich-mode-banner{background:linear-gradient(90deg,var(--gold),#E8A000);
+  color:#fff;font-size:.7rem;text-align:center;padding:3px;letter-spacing:1px;font-weight:700}
+
+/* ── HEADER ── */
+.hdr{background:var(--brown);color:var(--cream);padding:9px 12px 11px;
+  position:sticky;top:0;z-index:50;box-shadow:0 2px 8px var(--shadow)}
+.hdr-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}
+.shopname{font-family:'Dela Gothic One',sans-serif;font-size:.93rem}
+.turn-badge{background:var(--amber);color:var(--brown);font-family:'Dela Gothic One',sans-serif;
+  font-size:.74rem;padding:3px 9px;border-radius:20px}
+.stag{font-size:.65rem;padding:2px 6px;border-radius:8px;margin-left:5px;font-weight:700}
+.st-忙しい季節{background:#FF6B35;color:#fff}
+.st-ひまな季節{background:#5B8FB9;color:#fff}
+.st-ふつう{background:rgba(255,255,255,.15);color:var(--cream)}
+
+.sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.sbox{background:rgba(255,255,255,.08);border-radius:7px;padding:4px;text-align:center}
+.sl{font-size:.55rem;opacity:.65;margin-bottom:1px}
+.sv{font-family:'Dela Gothic One',sans-serif;font-size:.75rem;line-height:1.2}
+.ok{color:#6BCB77}.warn{color:#FFD93D}.bad{color:#FF6B6B}
+
+.mbar-row{display:flex;align-items:center;gap:5px;font-size:.65rem;
+  color:rgba(255,255,255,.75);margin-top:7px}
+.mtrack{flex:1;background:rgba(255,255,255,.15);border-radius:4px;height:7px;overflow:hidden}
+.mfill{height:100%;border-radius:4px;transition:width .5s}
+.mlabel{min-width:40px;text-align:right;font-weight:700;font-size:.67rem}
+
+/* ── CARD ── */
+.card{background:var(--card);border:1.5px solid var(--border);border-radius:13px;
+  margin:9px 12px;padding:13px;box-shadow:0 2px 7px var(--shadow)}
+.ctitle{font-family:'Dela Gothic One',sans-serif;font-size:.86rem;color:var(--amber);
+  padding-bottom:7px;margin-bottom:9px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:5px}
+.note{font-size:.8rem;color:var(--muted);line-height:1.65;margin:4px 0 7px}
+
+/* ── CONTROLS ── */
+.row{display:flex;align-items:center;justify-content:space-between;margin:6px 0}
+.row label{font-size:.83rem;color:var(--muted);flex:1}
+.qw{display:flex;align-items:center;gap:6px}
+.qbtn{background:var(--brown);color:var(--cream);border:none;width:32px;height:32px;
+  border-radius:7px;font-size:1.15rem;cursor:pointer;display:flex;align-items:center;
+  justify-content:center;user-select:none}
+.qbtn:active{transform:scale(.9)}
+.qnum{font-family:'Dela Gothic One',sans-serif;font-size:.95rem;min-width:44px;text-align:center}
+
+input[type=range]{width:100%;height:6px;accent-color:var(--amber);margin:6px 0 3px}
+.pbig{font-family:'Dela Gothic One',sans-serif;font-size:1.9rem;color:var(--amber);text-align:center;margin:3px 0}
+.phint{font-size:.77rem;text-align:center;color:var(--muted);min-height:17px}
+
+/* ── BUTTONS ── */
+.btn{width:100%;padding:12px;border:none;border-radius:10px;
+  font-family:'Dela Gothic One',sans-serif;font-size:.92rem;cursor:pointer;
+  transition:transform .08s}
+.btn:active{transform:scale(.95)}
+.btn-amber{background:var(--amber);color:var(--brown)}
+.btn-brown{background:var(--brown);color:var(--cream)}
+.btn-red{background:var(--red);color:#fff}
+.btn-green{background:var(--green);color:#fff}
+.btn-purple{background:var(--purple);color:#fff}
+.btn-gold{background:linear-gradient(135deg,var(--gold),#E8A000);color:#fff}
+.btn-off{background:#DDD;color:#999;cursor:not-allowed}
+.bwrap{padding:8px 12px}
+
+/* ── DATA GRID ── */
+.dg{display:grid;grid-template-columns:1fr auto;gap:3px 8px;font-size:.81rem}
+.dl{color:var(--muted)}.dv{text-align:right;font-weight:700}
+.dv.pos{color:var(--green)}.dv.neg{color:var(--red)}
+.dsep{grid-column:1/-1;border-top:1px dashed var(--border);margin:3px 0}
+.tl{font-weight:700;font-size:.86rem}.tv{font-family:'Dela Gothic One',sans-serif;font-size:.9rem;text-align:right}
+
+/* ── WORKERS ── */
+.wrow{display:flex;align-items:center;gap:7px;margin:5px 0;
+  padding:7px;background:#FFF3E0;border-radius:8px;font-size:.79rem}
+.wtag{display:inline-block;padding:1px 6px;border-radius:8px;
+  font-size:.65rem;font-weight:700;margin-left:4px}
+.wt-high{background:#D4EDDA;color:#155724}
+.wt-mid{background:#FFF3CD;color:#856404}
+.wt-low{background:#F8D7DA;color:#721c24}
+.wt-crit{background:#B03020;color:#fff}
+
+/* ── CUSTOMER BAR ── */
+.cbar-row{display:flex;align-items:center;gap:6px;margin:5px 0}
+.cname{font-size:.7rem;width:62px;flex-shrink:0;text-align:right}
+.track{flex:1;background:#E8D5C0;border-radius:4px;height:16px;overflow:hidden}
+.fill{height:100%;border-radius:4px;transition:width .6s cubic-bezier(.25,.8,.25,1)}
+.fp{background:var(--amber)}.fr{background:var(--red)}
+.cnum{font-size:.7rem;width:30px}
+
+/* ── EVENTS ── */
+.ev{font-size:.81rem;line-height:1.55;padding:5px 0;border-bottom:1px dotted var(--border)}
+.ev:last-child{border-bottom:none}
+.ev.bad{color:var(--red)}.ev.good{color:var(--green)}
+.ev.warn{color:#9A6400}.ev.info{color:var(--blue)}.ev.special{color:var(--purple)}
+
+/* ── SPECIAL SALE ── */
+.sale-active{border-color:var(--purple)!important;background:#F8F0FF!important}
+.sale-badge{display:inline-block;background:var(--purple);color:#fff;
+  font-size:.65rem;padding:2px 7px;border-radius:10px;margin-left:6px}
+
+/* ── MASCOT ── */
+.mascot-owned{border-color:var(--green)!important}
+
+/* ── WAGE DEMAND ── */
+#ov-wage .obox{border:3px solid var(--red)}
+.wdopt{display:flex;flex-direction:column;gap:7px;margin:10px 0}
+.wdbtn{padding:9px 12px;border:2px solid var(--border);border-radius:9px;
+  background:var(--card);cursor:pointer;text-align:left;font-size:.83rem;line-height:1.6}
+.wdbtn:hover{border-color:var(--amber)}
+.wdbtn .wdt{font-weight:700;font-size:.88rem;margin-bottom:3px}
+.wdbtn .wds{color:var(--muted);font-size:.75rem}
+.wdbtn.danger{border-color:var(--red)}
+
+.slabel{font-size:.62rem;letter-spacing:2px;text-transform:uppercase;
+  color:var(--muted);margin:13px 14px 2px}
+
+/* ruby */
+ruby rt{font-size:.6em;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<!-- ════ RICH MODE BANNER (shown when rich) ════ -->
+<div id="rich-banner" class="rich-mode-banner hidden">👑 生まれつき資産家モード — スタートから有利！</div>
+
+<!-- ══ TITLE ══ -->
+<div id="ov-title" class="overlay">
+  <div class="obox">
+    <div class="em">🍞</div>
+    <h2 style="color:var(--amber)">パン屋サバイバル</h2>
+    <p>パン屋を1年間（12か月）つぶさずに続けられるかな？<br>ライバルのお店と競争しながら、<ruby>従業員<rt>じゅうぎょういん</rt></ruby>にお給料を払い続けよう！</p>
+    <p style="margin-top:6px;font-size:.73rem;color:#AAA">給料アップ要求・ストライキ・忙しい季節・<ruby>特売<rt>とくばい</rt></ruby>イベント——<br>生き残れる方法はある。でも……</p>
+    <div style="margin-top:14px;text-align:left">
+      <div style="font-family:'Dela Gothic One',sans-serif;font-size:.83rem;color:var(--amber);margin-bottom:8px">むずかしさを えらんでね</div>
+      <div class="diff-grid">
+        <div class="diff-card" onclick="startGame('easy')">
+          <div class="dicon">🌱</div>
+          <div class="dname">かんたん</div>
+          <div class="ddesc">お金が多め。仕組みを<br>おぼえるのにぴったり</div>
+        </div>
+        <div class="diff-card" onclick="startGame('normal')">
+          <div class="dicon">🔥</div>
+          <div class="dname">ふつう</div>
+          <div class="ddesc">競争が激しい。<br>工夫しないとつぶれる</div>
+        </div>
+        <div class="diff-card rich-card" onclick="startGame('rich')">
+          <div class="dicon">👑</div>
+          <div class="dname">資産家</div>
+          <div class="ddesc" style="color:#8B6B00">借金なし・大金持ちスタート。なぜ有利なのか感じてみよう</div>
+        </div>
+      </div>
+    </div>
+    <div class="lesson" style="margin-top:14px;font-size:.77rem">
+      <strong>「資産家モード」ってなに？</strong><br><br>
+      現実の世界でも、生まれた家が<ruby>豊<rt>ゆた</rt></ruby>かかどうかで、スタートラインがぜんぜんちがいます。<br>
+      借金なしで大きなお金を持ってスタートすると、どれだけ<ruby>楽<rt>らく</rt></ruby>なのかを体験してみてください。<br><br>
+      3つのモードをやりくらべると、「スタートの差」がどれほど大きいかわかります。
+    </div>
+  </div>
+</div>
+
+<!-- ══ WAGE DEMAND ══ -->
+<div id="ov-wage" class="overlay hidden">
+  <div class="obox">
+    <div class="em">✊</div>
+    <h2 id="wd-title" style="color:var(--red)">給料を上げてほしい！</h2>
+    <p id="wd-msg"></p>
+    <div class="lesson" id="wd-context"></div>
+    <div class="wdopt" id="wd-opts"></div>
+  </div>
+</div>
+
+<!-- ══ STRIKE ══ -->
+<div id="ov-strike" class="overlay hidden">
+  <div class="obox">
+    <div class="em">🪧</div>
+    <h2 style="color:var(--red)">ストライキ発生！</h2>
+    <p><ruby>従業員<rt>じゅうぎょういん</rt></ruby>が仕事をやめてしまった。<br>今月はパンを一個も作れない！</p>
+    <div class="lesson">
+      <strong>どうしてストライキが起きるの？</strong><br><br>
+      パンを作っているのは<ruby>従業員<rt>じゅうぎょういん</rt></ruby>なのに、給料はいつも少なく<ruby>抑<rt>おさ</rt></ruby>えられようとする。<br>
+      「もうがまんできない！」と<ruby>従業員<rt>じゅうぎょういん</rt></ruby>全員が一緒に動いたのが、ストライキだ。<br><br>
+      <strong>考えてみよう：</strong><br>
+      パンを売ってもうけを作っているのは誰？<br>
+      そのもうけは誰がもらっている？
+    </div>
+    <button class="btn btn-brown" onclick="resolveStrike()">✓ わかった、次へ進む</button>
+  </div>
+</div>
+
+<!-- ══ GAMEOVER ══ -->
+<div id="ov-gameover" class="overlay hidden">
+  <div class="obox">
+    <div class="em">📉</div>
+    <h2 id="go-title" style="color:var(--red)">つぶれてしまった…</h2>
+    <p id="go-msg"></p>
+    <div class="lesson" id="go-lesson"></div>
+    <button class="btn btn-brown" onclick="showTitle()">もう一度チャレンジ</button>
+  </div>
+</div>
+
+<!-- ══ WIN ══ -->
+<div id="ov-win" class="overlay hidden">
+  <div class="obox">
+    <div class="em">🎊</div>
+    <h2 style="color:var(--green)">1年間 生き残った！</h2>
+    <p id="win-msg"></p>
+    <div class="lesson" id="win-lesson"></div>
+    <button class="btn btn-brown" onclick="showTitle()">もう一度やってみる</button>
+  </div>
+</div>
+
+<!-- ══ HEADER ══ -->
+<div class="hdr">
+  <div class="hdr-top">
+    <div class="shopname">🍞 田中ベーカリー <span class="stag" id="s-season"></span></div>
+    <div class="turn-badge" id="s-turn">1か月目</div>
+  </div>
+  <div class="sgrid">
+    <div class="sbox"><div class="sl">💰 手持ちのお金</div><div class="sv" id="s-cash">-</div></div>
+    <div class="sbox"><div class="sl">🏦 借金</div><div class="sv" id="s-loan">-</div></div>
+    <div class="sbox"><div class="sl">⭐ 評判</div><div class="sv" id="s-rep">-</div></div>
+    <div class="sbox"><div class="sl">📦 在庫</div><div class="sv" id="s-stock">-</div></div>
+  </div>
+  <div class="mbar-row">
+    <span>👷 やる気</span>
+    <div class="mtrack"><div class="mfill" id="mfill" style="width:80%"></div></div>
+    <span class="mlabel" id="mlabel">高い</span>
+    <span id="meff-label" style="margin-left:4px;opacity:.8"></span>
+  </div>
+</div>
+
+<!-- ══ DECISION ══ -->
+<div id="ph-decision">
+
+  <div class="slabel">👷 従業員のようす</div>
+  <div class="card">
+    <div class="ctitle">はたらく人を管理する</div>
+    <div id="wlist"></div>
+    <div style="display:flex;gap:7px;margin-top:9px">
+      <button class="btn btn-green" style="font-size:.77rem;padding:8px" onclick="hireW()">＋ 新しく雇う</button>
+      <button class="btn" id="fire-btn" style="font-size:.77rem;padding:8px" onclick="fireW()">－ クビにする</button>
+    </div>
+    <div class="note" id="wnote"></div>
+  </div>
+
+  <div class="slabel">📦 今月の作戦</div>
+
+  <!-- ① material -->
+  <div class="card">
+    <div class="ctitle">① 材料を買う（仕入れ）</div>
+    <div class="note" id="mat-info"></div>
+    <div class="row">
+      <label>買う数</label>
+      <div class="qw">
+        <button class="qbtn" onclick="adjMat(-10)">－</button>
+        <div class="qnum" id="mat-qty">0</div>
+        <button class="qbtn" onclick="adjMat(10)">＋</button>
+      </div>
+    </div>
+    <div class="row">
+      <label>材料費の合計</label>
+      <strong id="mat-total" style="font-size:.88rem">-</strong>
+    </div>
+  </div>
+
+  <!-- ② quality -->
+  <div class="card">
+    <div class="ctitle">② パンの品質に<ruby>投資<rt>とうし</rt></ruby>する <span style="font-size:.67rem;font-weight:400;color:var(--muted)">（やらなくてもOK）</span></div>
+    <div class="note">お金をかけておいしくすると、口コミ★が上がって、来月以降お客さんが増えるよ。</div>
+    <div class="row">
+      <label>かけるお金</label>
+      <div class="qw">
+        <button class="qbtn" onclick="adjQual(-5000)">－</button>
+        <div class="qnum" id="qual-amt" style="font-size:.82rem">¥0</div>
+        <button class="qbtn" onclick="adjQual(5000)">＋</button>
+      </div>
+    </div>
+    <div class="note" id="qual-eff"></div>
+  </div>
+
+  <!-- ③ mascot -->
+  <div class="card" id="mascot-card">
+    <div class="ctitle">③ マスコットキャラを作る <span style="font-size:.67rem;font-weight:400;color:var(--muted)">（1回だけ）</span></div>
+    <div class="note" id="mascot-note"></div>
+    <button class="btn" id="mascot-btn" onclick="buyMascot()"></button>
+  </div>
+
+  <!-- ④ upgrade -->
+  <div class="card">
+    <div class="ctitle">④ 機械・設備をよくする <span style="font-size:.67rem;font-weight:400;color:var(--muted)">（やらなくてもOK）</span></div>
+    <div class="note" id="equip-info"></div>
+    <button class="btn" id="equip-btn" onclick="doUpgrade()"></button>
+  </div>
+
+  <!-- ⑤ special sale -->
+  <div class="card" id="sale-card">
+    <div class="ctitle">⑤ 特売イベントをひらく <span class="sale-badge" id="sale-badge-status">3か月に1回使える</span></div>
+    <div class="note" id="sale-note"></div>
+    <button class="btn" id="sale-btn" onclick="toggleSale()"></button>
+  </div>
+
+  <!-- ⑥ price -->
+  <div class="card">
+    <div class="ctitle">⑥ パンの売り値を決める</div>
+    <div style="display:flex;align-items:center;gap:6px;font-size:.76rem;color:var(--muted);margin-bottom:6px">
+      🏪 ライバル店の値段：<strong id="rp" style="color:var(--red)">-</strong>　設備：<strong id="re">-</strong>
+    </div>
+    <input type="range" id="pslider" min="500" max="3500" step="50" value="1500" oninput="onPrice()">
+    <div class="pbig" id="pbig">¥1,500</div>
+    <div class="phint" id="phint"></div>
+  </div>
+
+  <!-- ⑦ early repay -->
+  <div class="card" id="repay-card">
+    <div class="ctitle">⑦ 借金を早めに返す <span style="font-size:.67rem;font-weight:400;color:var(--muted)">（やらなくてもOK）</span></div>
+    <div class="note">早く返すと、毎月かかる<ruby>利息<rt>りそく</rt></ruby>（借金の使用料）が減って楽になるよ。</div>
+    <div class="row">
+      <label>追加で返す金額</label>
+      <div class="qw">
+        <button class="qbtn" onclick="adjRepay(-10000)">－</button>
+        <div class="qnum" id="repay-amt" style="font-size:.82rem">¥0</div>
+        <button class="qbtn" onclick="adjRepay(10000)">＋</button>
+      </div>
+    </div>
+    <div class="note" id="repay-note"></div>
+  </div>
+
+  <!-- preview -->
+  <div class="card">
+    <div class="ctitle">📋 今月の見通し（予想）</div>
+    <div class="dg" id="prev-dg"></div>
+  </div>
+
+  <div class="bwrap">
+    <button class="btn btn-amber" onclick="runMonth()">▶ この月を実行する！</button>
+  </div>
+
+</div><!-- /decision -->
+
+<!-- ══ RESULTS ══ -->
+<div id="ph-results" class="hidden">
+  <div class="slabel">📊 今月の結果</div>
+
+  <div class="card">
+    <div class="ctitle">🛒 お客さんの取り合い</div>
+    <div id="cust-bar"></div>
+    <div class="dg" id="sales-dg"></div>
+  </div>
+
+  <div class="card">
+    <div class="ctitle">💸 払ったお金の一覧</div>
+    <div class="dg" id="pay-dg"></div>
+  </div>
+
+  <div class="card">
+    <div class="ctitle">📊 今月のまとめ</div>
+    <div class="dg" id="net-dg"></div>
+  </div>
+
+  <div class="card" style="border-color:var(--amber-l)">
+    <div class="ctitle">📢 今月のできごと</div>
+    <div id="ev-log"></div>
+  </div>
+
+  <div class="bwrap">
+    <button class="btn btn-brown" onclick="nextTurn()">▶ 次の月へ進む</button>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════
+//  DIFFICULTY CONFIG
+// ════════════════════════════
+const DIFF={
+  easy:{
+    label:'かんたん',
+    cash:800000, loan:400000, loanRate:.04, loanMin:20000,
+    matCostStart:450, inflatePct:.14, inflateEvery:4,
+    rivalUpgradeEvery:5, wageDemandEvery:4, rivalStartPrice:1300,
+    totalCustBase:90,
+    mascotCost:120000,
+  },
+  normal:{
+    label:'ふつう',
+    cash:500000, loan:500000, loanRate:.05, loanMin:25000,
+    matCostStart:500, inflatePct:.18, inflateEvery:3,
+    rivalUpgradeEvery:4, wageDemandEvery:3, rivalStartPrice:1500,
+    totalCustBase:80,
+    mascotCost:150000,
+  },
+  rich:{
+    label:'資産家',
+    cash:2000000, loan:0, loanRate:.0, loanMin:0,
+    matCostStart:450, inflatePct:.14, inflateEvery:4,
+    rivalUpgradeEvery:5, wageDemandEvery:4, rivalStartPrice:1300,
+    totalCustBase:90,
+    mascotCost:120000,
+  }
+};
+
+// ════════════════════════════
+//  CONSTANTS
+// ════════════════════════════
+const SEASONS=[null,'ふつう','ふつう','忙しい季節','忙しい季節','ふつう','ひまな季節','ひまな季節','ふつう','ふつう','忙しい季節','忙しい季節','ふつう'];
+const SMULT={'ふつう':1,'忙しい季節':1.35,'ひまな季節':0.65};
+const WAGE_BASE=30000;
+const MAX_WORKERS=5;
+const MASCOT_CUST_BONUS=12;
+const SALE_CD=3;
+const fmt=n=>'¥'+Math.round(n).toLocaleString('ja-JP');
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+// ════════════════════════════
+//  STATE
+// ════════════════════════════
+let G={};
+
+function initState(diff){
+  const d=DIFF[diff];
+  G={
+    diff, turn:1, maxTurns:12,
+    cash:d.cash, loan:d.loan,
+    loanRate:d.loanRate, loanMin:d.loanMin,
+    workers:2, wage:WAGE_BASE,
+    morale:80,
+    strikeFlag:false,
+    wageDemandRefusals:0, wageDemandAmt:0,
+    stock:0, matCost:d.matCostStart, matBuy:50,
+    equip:1, maxProd:[0,60,120,240], upgradeCost:[0,0,200000,400000],
+    upgradedThisTurn:false,
+    qualInvest:0,
+    reputation:3,
+    mascotOwned:false, mascotCost:d.mascotCost,
+    saleActive:false, saleCooldown:0,
+    extraRepay:0,
+    sellPrice:1500,
+    rival:{equip:1, price:d.rivalStartPrice},
+    cfg:d,
+    pendingEvts:[],
+  };
+}
+
+// ════════════════════════════
+//  DERIVED
+// ════════════════════════════
+function season(){return SEASONS[G.turn]||'ふつう';}
+function smult(){return SMULT[season()];}
+function moraleEff(){
+  if(G.morale>=80)return 1.0;
+  if(G.morale>=50)return 0.88;
+  if(G.morale>=20)return 0.68;
+  return 0.40;
+}
+function effMaxProd(){return Math.floor(G.maxProd[G.equip]*moraleEff());}
+function totalCust(){
+  const repBonus=Math.round((G.reputation-3)*9);
+  const mascotBonus=G.mascotOwned?MASCOT_CUST_BONUS:0;
+  return Math.max(20,G.cfg.totalCustBase+repBonus+mascotBonus);
+}
+function moraleLabel(){
+  if(G.morale>=80)return{txt:'やる気あり',cls:'high'};
+  if(G.morale>=50)return{txt:'ふつう',cls:'mid'};
+  if(G.morale>=20)return{txt:'やる気なし',cls:'low'};
+  return{txt:'危険！',cls:'crit'};
+}
+function custShare(){
+  let diff=G.sellPrice-G.rival.price;
+  if(G.saleActive)diff-=300;
+  let s;
+  if(diff<-300)s=.74; else if(diff<-100)s=.62;
+  else if(diff<=100)s=.50; else if(diff<=300)s=.38; else s=.26;
+  if(G.equip>G.rival.equip)s+=.07;
+  if(G.equip<G.rival.equip)s-=.07;
+  return clamp(s,.1,.88);
+}
+
+// ════════════════════════════
+//  OVERLAY
+// ════════════════════════════
+function showOv(id){
+  ['ov-title','ov-wage','ov-strike','ov-gameover','ov-win'].forEach(x=>
+    document.getElementById(x).classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+}
+function hideOv(id){document.getElementById(id).classList.add('hidden');}
+function showTitle(){showOv('ov-title');}
+
+// ════════════════════════════
+//  HEADER
+// ════════════════════════════
+function updateHdr(){
+  document.getElementById('s-turn').textContent=G.turn+'か月目/'+G.maxTurns;
+  const sn=season();
+  const stag=document.getElementById('s-season');
+  stag.textContent=sn; stag.className='stag st-'+sn;
+
+  const ce=document.getElementById('s-cash');
+  ce.textContent=fmt(G.cash);
+  ce.className='sv '+(G.cash<60000?'bad':G.cash<150000?'warn':'ok');
+
+  const le=document.getElementById('s-loan');
+  if(G.diff==='rich'&&G.loan===0){
+    le.textContent='借金なし！'; le.className='sv ok';
+  } else {
+    le.textContent=G.loan>0?fmt(G.loan):'完済！';
+    le.className='sv '+(G.loan===0?'ok':G.loan>350000?'bad':'warn');
+  }
+
+  const re=document.getElementById('s-rep');
+  re.textContent='★'.repeat(Math.round(G.reputation));
+  re.className='sv ok';
+
+  document.getElementById('s-stock').textContent=G.stock+'個';
+
+  const ml=moraleLabel();
+  const mf=document.getElementById('mfill');
+  mf.style.width=G.morale+'%';
+  mf.style.background=G.morale>=80?'#6BCB77':G.morale>=50?'#FFD93D':'#FF6B6B';
+  document.getElementById('mlabel').textContent=ml.txt;
+  document.getElementById('meff-label').textContent='はたらき'+Math.round(moraleEff()*100)+'%';
+}
+
+// ════════════════════════════
+//  WORKERS
+// ════════════════════════════
+function renderWorkers(){
+  const ml=moraleLabel();
+  let html='';
+  for(let i=0;i<G.workers;i++){
+    html+=`<div class="wrow">
+      <span style="font-size:1.2rem">👷</span>
+      <div style="flex:1">
+        <span style="font-weight:700;font-size:.83rem">はたらく人 ${i+1}</span>
+        <span class="wtag wt-${ml.cls}">${ml.txt}</span>
+        <div style="font-size:.71rem;color:var(--muted)">月給 ${fmt(G.wage)}</div>
+      </div>
+    </div>`;
+  }
+  document.getElementById('wlist').innerHTML=html||
+    '<div style="color:var(--muted);font-size:.81rem;padding:4px">はたらく人がいない（パンを作れない！）</div>';
+
+  const eff=Math.round(moraleEff()*100);
+  document.getElementById('wnote').innerHTML=
+    `やる気 ${G.morale}%　→　はたらき ${eff}%　→　今月最大 <strong>${effMaxProd()}個</strong>作れる`;
+
+  const fb=document.getElementById('fire-btn');
+  fb.disabled=G.workers<=1;
+  fb.className=G.workers<=1?'btn btn-off':'btn btn-red';
+}
+
+function hireW(){
+  if(G.workers>=MAX_WORKERS){alert('これ以上雇えません（最大'+MAX_WORKERS+'人）');return;}
+  if(G.cash<WAGE_BASE*3){alert('手持ちのお金が足りません');return;}
+  G.workers++;G.morale=Math.min(100,G.morale+5);refreshDec();
+}
+function fireW(){
+  if(G.workers<=1)return;
+  if(!confirm('クビにすると、みんなのやる気がとても下がります。本当にいいですか？'))return;
+  G.workers--;G.morale=Math.max(0,G.morale-25);refreshDec();
+}
+
+// ════════════════════════════
+//  MASCOT
+// ════════════════════════════
+function renderMascot(){
+  const card=document.getElementById('mascot-card');
+  const note=document.getElementById('mascot-note');
+  const btn=document.getElementById('mascot-btn');
+  if(G.mascotOwned){
+    card.classList.add('mascot-owned');
+    note.textContent=`🐻 パンダ君が毎月 ${MASCOT_CUST_BONUS}人のお客さんを連れてきてくれる！`;
+    btn.textContent='✓ もう作ってある！';btn.className='btn btn-off';btn.disabled=true;
+  } else {
+    card.classList.remove('mascot-owned');
+    note.innerHTML=`お金：<strong style="color:var(--red)">${fmt(G.mascotCost)}</strong>（1回だけ）<br>作ったあと：毎月 <strong>+${MASCOT_CUST_BONUS}人</strong>のお客さんが来るようになる。`;
+    if(G.cash>=G.mascotCost){
+      btn.textContent=`🐻 マスコットを作る（${fmt(G.mascotCost)}）`;
+      btn.className='btn btn-purple';btn.disabled=false;
+    } else {
+      btn.textContent='お金が足りない';btn.className='btn btn-off';btn.disabled=true;
+    }
+  }
+}
+function buyMascot(){
+  if(G.mascotOwned||G.cash<G.mascotCost)return;
+  G.cash-=G.mascotCost;G.mascotOwned=true;updateHdr();refreshDec();
+}
+
+// ════════════════════════════
+//  SPECIAL SALE
+// ════════════════════════════
+function renderSale(){
+  const card=document.getElementById('sale-card');
+  const note=document.getElementById('sale-note');
+  const btn=document.getElementById('sale-btn');
+  const badge=document.getElementById('sale-badge-status');
+  if(G.saleCooldown>0){
+    badge.textContent=`あと${G.saleCooldown}か月待って`;badge.style.background='#888';
+    note.textContent='特売は3か月に1回しか使えないよ。今は休憩中。';
+    btn.textContent='今月は使えない';btn.className='btn btn-off';btn.disabled=true;
+    card.classList.remove('sale-active');
+  } else if(G.saleActive){
+    badge.textContent='今月やってる！';badge.style.background='#6A1B9A';
+    note.textContent='今月は特売中！お客さんがいつもより多く来る。次は3か月後まで使えない。';
+    btn.textContent='✕ 特売をやめる';btn.className='btn btn-red';btn.disabled=false;
+    card.classList.add('sale-active');
+  } else {
+    badge.textContent='今月使えるよ！';badge.style.background='#6A1B9A';
+    note.textContent='今月だけお客さんが大きく増える！売り値は下げなくていいよ。';
+    btn.textContent='🎉 今月、特売をひらく！';btn.className='btn btn-purple';btn.disabled=false;
+    card.classList.remove('sale-active');
+  }
+}
+function toggleSale(){
+  if(G.saleCooldown>0)return;
+  G.saleActive=!G.saleActive;renderSale();renderPreview();
+}
+
+// ════════════════════════════
+//  UPGRADE
+// ════════════════════════════
+function renderUpgrade(){
+  const next=G.equip+1;
+  const info=document.getElementById('equip-info');
+  const btn=document.getElementById('equip-btn');
+  if(next>3){
+    info.textContent='設備はもう最大レベル（Lv.3）だ！';
+    btn.textContent='もう最高レベル！';btn.className='btn btn-off';btn.disabled=true;return;
+  }
+  const cost=G.upgradeCost[next];
+  info.innerHTML=`Lv.${next}にパワーアップ → 毎月最大 <strong>${G.maxProd[next]}個</strong> 作れるようになる（やる気による）<br>費用：<strong style="color:var(--red)">${fmt(cost)}</strong>${G.cash<cost?' <span style="color:var(--red)">（お金が足りない）</span>':''}`;
+  if(G.upgradedThisTurn){btn.textContent='✓ 今月すでにパワーアップした';btn.className='btn btn-off';btn.disabled=true;}
+  else if(G.cash>=cost){btn.textContent=`Lv.${next}にパワーアップ（${fmt(cost)}）`;btn.className='btn btn-brown';btn.disabled=false;}
+  else{btn.textContent='お金が足りない';btn.className='btn btn-off';btn.disabled=true;}
+}
+function doUpgrade(){
+  if(G.upgradedThisTurn||G.equip>=3)return;
+  const cost=G.upgradeCost[G.equip+1];
+  if(G.cash<cost)return;
+  G.cash-=cost;G.equip++;G.upgradedThisTurn=true;updateHdr();refreshDec();
+}
+
+// ════════════════════════════
+//  PREVIEW
+// ════════════════════════════
+function renderPreview(){
+  const sm=smult();
+  const share=custShare();
+  const tc=totalCust();
+  const custs=Math.round(tc*share*sm)+(G.saleActive?Math.round(tc*.15):0);
+  const avail=G.stock+G.matBuy;
+  const sold=Math.min(custs,avail);
+  const rev=sold*G.sellPrice;
+  const matExp=G.matBuy*G.matCost;
+  const wages=G.workers*G.wage;
+  const interest=G.loan>0?Math.round(G.loan*G.loanRate):0;
+  const repay=Math.min(G.loanMin,G.loan)+G.extraRepay;
+  const net=rev-matExp-G.qualInvest-wages-interest-repay;
+
+  document.getElementById('prev-dg').innerHTML=`
+    <div class="dl">来そうなお客さん</div><div class="dv">${custs}人${G.saleActive?' 🎉':''}</div>
+    <div class="dl">売れそうな数</div><div class="dv">${sold}個</div>
+    <div class="dsep"></div>
+    <div class="dl">売り上げ（もらえるお金）</div><div class="dv pos">${fmt(rev)}</div>
+    <div class="dl">材料費（払うお金）</div><div class="dv neg">−${fmt(matExp)}</div>
+    <div class="dl">品質への投資</div><div class="dv neg">−${fmt(G.qualInvest)}</div>
+    <div class="dl">月給（${G.workers}人分）</div><div class="dv neg">−${fmt(wages)}</div>
+    <div class="dl">借金の返済と利息</div><div class="dv neg">−${fmt(repay+interest)}</div>
+    <div class="dsep"></div>
+    <div class="tl">残る見込み</div>
+    <div class="tv ${net>=0?'pos':'neg'}">${net>=0?'+':''}${fmt(net)}</div>`;
+}
+
+// ════════════════════════════
+//  REFRESH DECISION UI
+// ════════════════════════════
+function refreshDec(){
+  renderWorkers();
+  const maxP=effMaxProd();
+  G.matBuy=clamp(G.matBuy,0,maxP);
+  document.getElementById('mat-info').innerHTML=
+    `材料1個の値段 <strong>${fmt(G.matCost)}</strong>　今月最大 <strong>${maxP}個</strong>作れる　季節：${season()}（お客さん×${Math.round(smult()*100)}%）`;
+  document.getElementById('mat-qty').textContent=G.matBuy;
+  document.getElementById('mat-total').textContent=fmt(G.matBuy*G.matCost);
+
+  G.qualInvest=clamp(G.qualInvest,0,50000);
+  document.getElementById('qual-amt').textContent=fmt(G.qualInvest);
+  const rg=G.qualInvest>=20000?'★が1つ上がる':G.qualInvest>=10000?'★が少し上がる':'変わらない';
+  document.getElementById('qual-eff').textContent=`この投資で口コミ：${rg}（今 ★${G.reputation.toFixed(1)}）`;
+
+  renderMascot();
+  renderUpgrade();
+  renderSale();
+
+  const sl=document.getElementById('pslider');
+  sl.min=G.matCost+100;
+  G.sellPrice=clamp(G.sellPrice,G.matCost+100,3500);
+  sl.value=G.sellPrice;
+  document.getElementById('rp').textContent=fmt(G.rival.price);
+  document.getElementById('re').textContent='Lv.'+G.rival.equip;
+  renderPriceHint();
+
+  G.extraRepay=clamp(G.extraRepay,0,G.loan);
+  document.getElementById('repay-amt').textContent=fmt(G.extraRepay);
+  document.getElementById('repay-note').textContent=
+    G.loan===0?'借金は全部返し終わった！':
+    `追加返済したあとの借金：${fmt(Math.max(0,G.loan-G.extraRepay))}`;
+  document.getElementById('repay-card').style.opacity=G.loan===0?'0.4':'1';
+
+  renderPreview();updateHdr();
+}
+
+function renderPriceHint(){
+  let diff=G.sellPrice-G.rival.price;
+  if(G.saleActive)diff-=300;
+  let h='';
+  if(diff<-200)h='👍 ライバルよりずっと安い → お客さんがたくさん来そう';
+  else if(diff<0)h='👌 ライバルより少し安い → 少し有利';
+  else if(diff===0)h='⚖️ ライバルと同じ値段 → 半分ずつくらい';
+  else if(diff<=200)h='⚠️ ライバルより少し高い → 少し不利';
+  else h='🔴 ライバルよりずっと高い → お客さんが少なくなりそう';
+  document.getElementById('pbig').textContent=fmt(G.sellPrice);
+  document.getElementById('phint').textContent=h+(G.saleActive?' ＋特売中！':'');
+}
+
+function adjMat(d){G.matBuy=clamp(G.matBuy+d,0,effMaxProd());
+  document.getElementById('mat-qty').textContent=G.matBuy;
+  document.getElementById('mat-total').textContent=fmt(G.matBuy*G.matCost);
+  renderPreview();}
+function adjQual(d){G.qualInvest=clamp(G.qualInvest+d,0,50000);refreshDec();}
+function adjRepay(d){G.extraRepay=clamp(G.extraRepay+d,0,G.loan);refreshDec();}
+function onPrice(){G.sellPrice=parseInt(document.getElementById('pslider').value);renderPriceHint();renderPreview();}
+
+// ════════════════════════════
+//  WAGE DEMAND
+// ════════════════════════════
+let _afterWage=null;
+
+function checkWageDemand(){
+  return(G.turn%G.cfg.wageDemandEvery===0)||(G.morale<40&&G.turn>1);
+}
+
+function showWageDemand(cb){
+  _afterWage=cb;
+  const pct=G.morale<40?0.20:0.12;
+  G.wageDemandAmt=Math.max(5000,Math.round(G.wage*pct/5000)*5000);
+  const nw=G.wage+G.wageDemandAmt;
+  const danger=G.wageDemandRefusals>=1;
+
+  document.getElementById('wd-title').textContent=danger?'⚠️ また給料アップを要求された！':'✊ 給料を上げてほしい！';
+  document.getElementById('wd-msg').innerHTML=
+    `はたらく人から、<strong>月給を${fmt(G.wageDemandAmt)}上げてほしい</strong>というお願いが来た。<br>
+    今の月給：${fmt(G.wage)}　→　上げると：${fmt(nw)}<br>
+    ${danger?`<span style="color:var(--red)">前に断ったから、また断るとストライキになるかも！</span>`:''}`;
+
+  document.getElementById('wd-context').innerHTML=
+    `<strong>どうして給料アップを求めるの？</strong><br><br>
+    材料の値段が上がり続けているのに、給料が同じままだと、<br>
+    生活がどんどん苦しくなっていく。<br><br>
+    パンを焼いているのははたらく人なのに、その取り分はいつも少ない。<br>
+    <strong>考えよう：</strong>もうけを誰が作って、誰がたくさんもらっているんだろう？`;
+
+  document.getElementById('wd-opts').innerHTML=`
+    <button class="wdbtn" onclick="pickWage('accept')">
+      <div class="wdt">✅ 全部受け入れる</div>
+      <div class="wds">月給が${fmt(nw)}になる。やる気がとても上がる。毎月の人件費が${fmt(G.wageDemandAmt*G.workers)}増える。</div>
+    </button>
+    <button class="wdbtn" onclick="pickWage('partial')">
+      <div class="wdt">⚖️ 半分だけ上げる</div>
+      <div class="wds">月給が${fmt(G.wage+Math.round(G.wageDemandAmt/2))}になる。やる気が少し上がる。</div>
+    </button>
+    <button class="wdbtn ${danger?'danger':''}" onclick="pickWage('refuse')">
+      <div class="wdt">❌ 断る</div>
+      <div class="wds">${danger?'⚠️ ストライキの危険！':''}やる気がとても下がる。</div>
+    </button>`;
+  showOv('ov-wage');
+}
+
+function pickWage(choice){
+  hideOv('ov-wage');
+  const half=Math.round(G.wageDemandAmt/2);
+  if(choice==='accept'){
+    G.wage+=G.wageDemandAmt;G.morale=Math.min(100,G.morale+20);G.wageDemandRefusals=0;
+    addEv('✅ 給料アップを受け入れた。月給が'+fmt(G.wage)+'に。やる気が上がった！','good');
+  } else if(choice==='partial'){
+    G.wage+=half;G.morale=Math.min(100,G.morale+8);G.wageDemandRefusals=Math.max(0,G.wageDemandRefusals-1);
+    addEv('⚖️ 半分だけ給料アップ。月給 '+fmt(G.wage)+'。','warn');
+  } else {
+    G.wageDemandRefusals++;G.morale=Math.max(0,G.morale-22);
+    addEv('❌ 給料アップを断った。やる気がガクンと下がった（'+G.morale+'%）。','bad');
+  }
+  if(G.wageDemandRefusals>=2&&G.morale<30){
+    G.strikeFlag=true;showOv('ov-strike');
+  } else {
+    if(_afterWage){_afterWage();}_afterWage=null;
+  }
+}
+
+function resolveStrike(){
+  hideOv('ov-strike');G.strikeFlag=false;G.wageDemandRefusals=0;
+  const raise=Math.round(G.wageDemandAmt*0.7/5000)*5000||5000;
+  G.wage+=raise;G.morale=Math.min(60,G.morale+15);
+  addEv('🪧 ストライキが終わった。今月の生産はゼロ。給料が'+fmt(raise)+'上がった。','bad');
+  if(_afterWage){_afterWage();}_afterWage=null;
+}
+
+// ════════════════════════════
+//  EVENTS
+// ════════════════════════════
+function addEv(text,cls=''){G.pendingEvts.push({text,cls});}
+
+// ════════════════════════════
+//  RUN MONTH
+// ════════════════════════════
+function runMonth(){
+  G.pendingEvts=[];
+  const matExp=G.matBuy*G.matCost;
+  if(matExp>G.cash){alert('手持ちのお金が足りない！材料を買う数を減らしてください。');return;}
+  if(checkWageDemand()){showWageDemand(()=>doRun());return;}
+  doRun();
+}
+
+function doRun(){
+  if(G.strikeFlag){runStrike();}else{runNormal();}
+}
+
+function runStrike(){
+  const wages=G.workers*G.wage;
+  const interest=G.loan>0?Math.round(G.loan*G.loanRate):0;
+  const repay=Math.min(G.loanMin,G.loan);
+  G.cash-=wages+interest+repay;G.loan=Math.max(0,G.loan-repay);
+  finishPhase(0,0,0,wages,interest,repay,true);
+}
+
+function runNormal(){
+  const sm=smult();
+  const matExp=G.matBuy*G.matCost;
+  G.cash-=matExp;G.cash-=G.qualInvest;G.stock+=G.matBuy;
+
+  // reputation
+  if(G.qualInvest>=20000)G.reputation=Math.min(5,G.reputation+1);
+  else if(G.qualInvest>=10000)G.reputation=Math.min(5,G.reputation+0.5);
+  else if(G.qualInvest===0&&G.turn>3)G.reputation=Math.max(1,G.reputation-0.1);
+
+  // sales
+  const share=custShare();
+  const tc=totalCust();
+  let custs=Math.round(tc*share*sm);
+  if(G.saleActive){const b=Math.round(tc*.18);custs+=b;addEv('🎉 特売をひらいた！お客さんが'+b+'人増えた。','special');}
+  const sold=Math.min(custs,G.stock);
+  const rev=sold*G.sellPrice;
+  G.stock-=sold;G.cash+=rev;
+
+  // costs
+  const wages=G.workers*G.wage;
+  const interest=G.loan>0?Math.round(G.loan*G.loanRate):0;
+  const repay=Math.min(G.loanMin,G.loan)+G.extraRepay;
+  G.cash-=wages+interest+repay;G.loan=Math.max(0,G.loan-repay);
+
+  const net=rev-matExp-G.qualInvest-wages-interest-repay;
+  if(net>60000)G.morale=Math.min(100,G.morale+3);
+  else if(net<0)G.morale=Math.max(0,G.morale-5);
+
+  // rival
+  if(G.turn%G.cfg.rivalUpgradeEvery===0&&G.rival.equip<3){
+    G.rival.equip++;
+    addEv(`😱 ライバル店が機械をLv.${G.rival.equip}にパワーアップ！もっと多く・もっと安く作れるようになった。`,'bad');
+    const np=Math.max(G.matCost+200,G.rival.price-100);
+    if(np<G.rival.price){G.rival.price=np;addEv(`🏪 ライバル店が値下げ → ${fmt(G.rival.price)}`,'bad');}
+  }
+
+  // inflation
+  if(G.turn%G.cfg.inflateEvery===0){
+    const rise=Math.round(G.matCost*G.cfg.inflatePct);
+    G.matCost+=rise;
+    addEv(`⚠️ 材料の値段が上がった！ ${fmt(G.matCost-rise)}→<strong>${fmt(G.matCost)}</strong>（+${fmt(rise)}/個）`,'bad');
+    const rRise=G.rival.equip>=G.equip?Math.round(rise*.35):Math.round(rise*.75);
+    G.rival.price+=rRise;
+    addEv(`🏪 ライバル店も値上げ → ${fmt(G.rival.price)}`,'warn');
+  }
+
+  if(season()==='忙しい季節')addEv('🌸 忙しい季節！お客さんがいつもより多い。','good');
+  if(season()==='ひまな季節')addEv('❄️ ひまな季節。お客さんが少ない時期。','info');
+  if(G.loan===0&&repay>G.loanMin)addEv('🎉 借金を全部返し終わった！毎月の返済がなくなった。','good');
+
+  finishPhase(sold,rev,matExp,wages,interest,repay,false);
+}
+
+function finishPhase(sold,rev,matExp,wages,interest,repay,isStrike){
+  setPhase('results');
+  if(G.saleActive){G.saleCooldown=SALE_CD;}else if(G.saleCooldown>0){G.saleCooldown--;}
+
+  const tc=totalCust();
+  if(isStrike){
+    document.getElementById('cust-bar').innerHTML='<div class="ev bad">🪧 ストライキのため、今月はパンを一個も作れなかった</div>';
+    document.getElementById('sales-dg').innerHTML=`<div class="dl">売れた数</div><div class="dv">0個</div><div class="dl">売り上げ</div><div class="dv">¥0</div>`;
+  } else {
+    const myPct=Math.round(sold/Math.max(1,tc)*100);
+    document.getElementById('cust-bar').innerHTML=`
+      <div style="font-size:.71rem;color:var(--muted);margin-bottom:5px">全${tc}人のお客さん（季節×${Math.round(smult()*100)}%${G.saleActive?' 特売中':''}）</div>
+      <div class="cbar-row"><div class="cname">🍞 あなた</div>
+        <div class="track"><div class="fill fp" style="width:${myPct}%"></div></div>
+        <div class="cnum">${sold}人</div></div>
+      <div class="cbar-row"><div class="cname">🏪 ライバル</div>
+        <div class="track"><div class="fill fr" style="width:${100-myPct}%"></div></div>
+        <div class="cnum">${tc-sold}人</div></div>`;
+    const gp=rev-matExp;
+    document.getElementById('sales-dg').innerHTML=`
+      <div class="dl">売れた数</div><div class="dv">${sold}個</div>
+      <div class="dl">1個の売り値</div><div class="dv">${fmt(G.sellPrice)}</div>
+      <div class="dl">売り上げ（もらったお金）</div><div class="dv pos">${fmt(rev)}</div>
+      <div class="dl">材料費（使ったお金）</div><div class="dv neg">−${fmt(matExp)}</div>
+      <div class="dsep"></div>
+      <div class="tl">材料を引いた残り</div><div class="tv ${gp>=0?'pos':'neg'}">${fmt(gp)}</div>`;
+  }
+
+  document.getElementById('pay-dg').innerHTML=`
+    <div class="dl">品質への投資</div><div class="dv neg">−${fmt(G.qualInvest)}</div>
+    <div class="dl">月給（${G.workers}人 × ${fmt(G.wage)}）</div><div class="dv neg">−${fmt(wages)}</div>
+    <div class="dl">借金の返済</div><div class="dv neg">−${fmt(repay)}</div>
+    <div class="dl">利息（借金の使用料）</div><div class="dv neg">−${fmt(interest)}</div>
+    <div class="dsep"></div>
+    <div class="tl">払ったお金の合計</div><div class="tv neg">−${fmt(G.qualInvest+wages+repay+interest)}</div>`;
+
+  const net=rev-matExp-G.qualInvest-wages-repay-interest;
+  const cc=G.cash<0?'bad':G.cash<80000?'warn':'ok';
+  document.getElementById('net-dg').innerHTML=`
+    <div class="dl">今月の損得</div>
+    <div class="dv ${net>=0?'pos':'neg'}">${net>=0?'もうかった！+':'損した'}${fmt(Math.abs(net))}</div>
+    <div class="dl">残っている借金</div><div class="dv">${G.loan===0?'ゼロ！（完済）':fmt(G.loan)}</div>
+    <div class="dl">はたらく人のやる気</div><div class="dv">${G.morale}%</div>
+    <div class="dl">口コミ評判</div><div class="dv">${'★'.repeat(Math.round(G.reputation))}</div>
+    <div class="dsep"></div>
+    <div class="tl">今の手持ちのお金</div><div class="tv ${cc}">${fmt(G.cash)}</div>`;
+
+  document.getElementById('ev-log').innerHTML=
+    G.pendingEvts.length
+      ?G.pendingEvts.map(e=>`<div class="ev ${e.cls}">${e.text}</div>`).join('')
+      :'<div class="ev">今月は特に大きなできごとはなかった。</div>';
+
+  updateHdr();
+  G.upgradedThisTurn=false;G.qualInvest=0;G.extraRepay=0;G.saleActive=false;
+  checkEnd();
+}
+
+function checkEnd(){
+  if(G.cash<0){
+    const reason=G.cash<-(G.workers*G.wage)?'wage':'loan';
+    setTimeout(()=>showEnd(false,reason),700);
+  } else if(G.turn>=G.maxTurns){
+    setTimeout(()=>showEnd(true),700);
+  }
+}
+
+function nextTurn(){
+  G.turn++;G.matBuy=clamp(G.matBuy,0,effMaxProd());
+  setPhase('decision');updateHdr();refreshDec();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function setPhase(p){
+  document.getElementById('ph-decision').classList.toggle('hidden',p!=='decision');
+  document.getElementById('ph-results').classList.toggle('hidden',p!=='results');
+}
+
+// ════════════════════════════
+//  END STATES
+// ════════════════════════════
+function showEnd(win,reason){
+  const isRich=G.diff==='rich';
+  if(win){
+    document.getElementById('win-msg').innerHTML=
+      `12か月、お店をつぶさずに続けられた！<br>手持ちのお金：<strong>${fmt(G.cash)}</strong>　借金：<strong>${G.loan===0?'完済！':fmt(G.loan)}</strong><br>
+      口コミ：${'★'.repeat(Math.round(G.reputation))}　やる気：${G.morale}%`;
+
+    let lessonHtml='';
+    if(isRich){
+      lessonHtml=`
+        <strong>👑 資産家モードでクリアした。</strong><br><br>
+        今回、あなたは最初から借金がなく、大きなお金を持っていた。<br>
+        競争相手より早く機械をパワーアップできたり、<br>
+        マスコットやマーケティングにお金をかける<ruby>余裕<rt>よゆう</rt></ruby>があったはず。<br><br>
+        <strong>「かんたん」や「ふつう」と何がちがった？</strong><br>
+        最初に持っているお金の差は、じわじわ広がっていく。<br>
+        これを<ruby>現実<rt>げんじつ</rt></ruby>の世界では<strong>「格差の再生産」</strong>という。<br><br>
+        生まれた家が豊かかどうかで、スタートラインがこんなに変わる。<br>
+        それは「その人の努力の差」だろうか？
+      `;
+    } else {
+      lessonHtml=`
+        <strong>でも、1つだけ聞かせてほしい。</strong><br><br>
+        この1年間、あなたは何のために動いたか。<br>
+        材料費を気にして、やる気を管理して、給料アップを値切って、ライバルを見張り続けた。<br><br>
+        「好きなパンを作りたい」ではなく——<br>
+        <strong>「つぶれないために、そうしなければならなかった」。</strong><br><br>
+        これはあなたが悪いのではない。<br>
+        そうしないと消えてしまうシステムの中にいたから。<br><br>
+        <strong>問いかけ：そのシステムは、誰が作って、誰のために動いているんだろう？</strong>
+      `;
+    }
+    document.getElementById('win-lesson').innerHTML=lessonHtml;
+    showOv('ov-win');
+
+  } else {
+    document.getElementById('go-title').textContent='つぶれてしまった…（'+G.turn+'か月目）';
+    const reasonText=reason==='wage'?'はたらく人への月給が払えなくなった':'借金の返済ができなくなった';
+    document.getElementById('go-msg').textContent=reasonText+'。手持ちのお金がマイナスになってしまった。';
+
+    const lessons={
+      wage:`<strong>何が起きたの？</strong><br><br>
+        もうけが薄くなって、はたらく人への月給が払えなくなった。<br>
+        これは「あなたが悪い経営者だから」じゃない。<br><br>
+        競争・物の値段の上昇・借金の利息が重なると、<br>
+        どんなにがんばっても、お金が底をつく瞬間が来る。<br><br>
+        <strong>考えてみよう：</strong><br>
+        パンを焼いてもうけを作ったのははたらく人。<br>
+        でも苦しくなると、最初にしわ寄せが来るのも、はたらく人。<br>
+        これって、おかしくないかな？`,
+      loan:`<strong>何が起きたの？</strong><br><br>
+        利息が積み重なって、返済できなくなった。<br><br>
+        <strong>なぜ最初から借金が必要だったんだろう？</strong><br>
+        機械・材料・月給——全部、最初からお金がかかる。<br>
+        そのお金をすでに持っている人だけが、ゲームに参加できる。<br><br>
+        これが「生まれた時点での不平等」だ。<br>
+        「資産家モード」でやったら、どれだけちがったか想像してみよう。`,
+    };
+    document.getElementById('go-lesson').innerHTML=lessons[reason]||
+      '<strong>お金がなくなってしまった。</strong>競争と支払いのプレッシャーが限界を超えた。';
+    showOv('ov-gameover');
+  }
+}
+
+// ════════════════════════════
+//  START
+// ════════════════════════════
+function startGame(diff){
+  hideOv('ov-title');
+  initState(diff||'normal');
+  // rich banner
+  const banner=document.getElementById('rich-banner');
+  if(diff==='rich'){banner.classList.remove('hidden');}else{banner.classList.add('hidden');}
+  setPhase('decision');updateHdr();refreshDec();
+}
+
+showTitle();
+</script>
+</body>
+</html>
