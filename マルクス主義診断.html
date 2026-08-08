@@ -1,0 +1,733 @@
+<title>マルクス主義診断 ── 8系統＋宗教交差軸への合致度</title>
+<style>
+/* ══ tokens : light (bare :root = complete palette) ══ */
+:root{
+  --paper:#EDEAE8;
+  --card:#F8F6F5;
+  --card-2:#E4E0DD;
+  --ink:#1A1614;
+  --ink-2:#5C5551;
+  --ink-3:#8B837E;
+  --rule:#C9C2BE;
+  --rule-2:#DDD7D3;
+  --red:#CE2317;
+  --red-ink:#FFFFFF;
+  --red-soft:#F2D9D5;
+  --teal:#1F6F6B;
+  --teal-soft:#D6E6E4;
+  --focus:#CE2317;
+  --shadow:rgba(26,22,20,.10);
+
+  --f-disp:"Hiragino Mincho ProN","HiraMinProN-W3","Yu Mincho",YuMincho,"Noto Serif JP","Songti SC",serif;
+  --f-body:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",YuGothic,"Noto Sans JP",Meiryo,system-ui,sans-serif;
+  --f-mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#14120F;
+    --card:#1E1B18;
+    --card-2:#2A2622;
+    --ink:#EDE9E4;
+    --ink-2:#ABA39C;
+    --ink-3:#7E7671;
+    --rule:#3A342F;
+    --rule-2:#2C2723;
+    --red:#F04A32;
+    --red-ink:#1A0B08;
+    --red-soft:#3A1912;
+    --teal:#4FB3A8;
+    --teal-soft:#12302E;
+    --focus:#F04A32;
+    --shadow:rgba(0,0,0,.45);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#14120F;
+  --card:#1E1B18;
+  --card-2:#2A2622;
+  --ink:#EDE9E4;
+  --ink-2:#ABA39C;
+  --ink-3:#7E7671;
+  --rule:#3A342F;
+  --rule-2:#2C2723;
+  --red:#F04A32;
+  --red-ink:#1A0B08;
+  --red-soft:#3A1912;
+  --teal:#4FB3A8;
+  --teal-soft:#12302E;
+  --focus:#F04A32;
+  --shadow:rgba(0,0,0,.45);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--f-body);font-size:16px;line-height:1.85;
+  -webkit-text-size-adjust:100%;
+}
+.wrap{max-width:660px;margin:0 auto;padding:0 20px 96px}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* ══ cover ══
+   表紙は「刷り上がった一枚」として両テーマ共通の版色を持つ。地色を自前で塗るため
+   ここだけはトークンではなく固定色を使う（どちらの地の上でも同じ見えになる）。 */
+.cover{
+  --cv-red:#CE2317; --cv-ghost:#1F6F6B; --cv-ink:#FFF7F5;
+  background:var(--cv-red);color:var(--cv-ink);
+  margin:0 -20px 34px;padding:52px 24px 40px;position:relative;overflow:hidden;
+}
+.cover .eyebrow{font-family:var(--f-mono);font-size:.66rem;letter-spacing:.22em;text-transform:uppercase;opacity:.72;margin:0 0 20px}
+.ttl{position:relative;display:inline-block}
+.ttl h1{
+  font-family:var(--f-disp);font-weight:600;font-size:clamp(2.3rem,10vw,3.4rem);
+  line-height:1.12;letter-spacing:.04em;margin:0;text-wrap:balance;
+}
+/* riso misregistration ghost */
+.ttl h1[data-ghost]::after{
+  content:attr(data-ghost);position:absolute;inset:0;
+  color:var(--cv-ghost);mix-blend-mode:multiply;transform:translate(2px,2px);
+  pointer-events:none;
+}
+.cover .lede{margin:18px 0 0;font-size:.95rem;line-height:1.9;max-width:34em;opacity:.95}
+.cover .meta{
+  font-family:var(--f-mono);font-size:.68rem;letter-spacing:.05em;
+  margin:26px 0 0;padding-top:14px;border-top:1px solid rgba(255,255,255,.3);opacity:.82;
+}
+
+/* ══ generic type ══ */
+h2{font-family:var(--f-disp);font-weight:600;font-size:1.35rem;letter-spacing:.03em;line-height:1.5;margin:0;text-wrap:balance}
+h3{font-family:var(--f-disp);font-weight:600;font-size:1.05rem;letter-spacing:.03em;margin:0}
+p{margin:0}
+.lbl{font-family:var(--f-mono);font-size:.64rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3)}
+.stack{display:flex;flex-direction:column}
+.g8{gap:8px}.g12{gap:12px}.g16{gap:16px}.g24{gap:24px}.g32{gap:32px}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.small{font-size:.83rem;line-height:1.85;color:var(--ink-2)}
+hr.rule{border:0;border-top:1px solid var(--rule);margin:0}
+
+/* ══ buttons ══ */
+.btn{
+  font-family:var(--f-body);font-size:.95rem;font-weight:700;letter-spacing:.06em;
+  padding:15px 26px;border:1px solid var(--red);background:var(--red);color:var(--red-ink);
+  cursor:pointer;transition:opacity .15s,transform .05s;
+}
+.btn:hover{opacity:.86}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{background:var(--card-2);border-color:var(--rule);color:var(--ink-3);cursor:not-allowed;opacity:1}
+.btn.ghost{background:transparent;color:var(--ink-2);border-color:var(--rule)}
+.btn.ghost:hover{color:var(--ink);border-color:var(--ink-2);opacity:1}
+
+/* ══ progress ══ */
+.prog{position:sticky;top:0;z-index:20;background:var(--paper);padding:14px 0 12px;margin:0 0 6px}
+.prog .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px}
+.prog .sec{font-family:var(--f-disp);font-size:1rem;letter-spacing:.03em}
+.prog .cnt{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.08em;color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ptrack{height:3px;background:var(--rule-2)}
+.pfill{height:100%;background:var(--red);transition:width .3s ease}
+
+/* ══ question ══ */
+.q{display:grid;grid-template-columns:2.6em minmax(0,1fr);gap:0 14px;padding:22px 0;border-top:1px solid var(--rule-2)}
+.q:first-of-type{border-top:1px solid var(--rule)}
+.qn{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.06em;color:var(--ink-3);padding-top:.35em;font-variant-numeric:tabular-nums}
+.q.done .qn{color:var(--red)}
+.qt{font-size:1rem;line-height:1.8;margin:0 0 14px;text-wrap:pretty}
+.scale{grid-column:2;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+@media (max-width:420px){
+  .q{grid-template-columns:1fr;gap:0}
+  .qn{padding:0 0 4px}
+  .scale{grid-column:1}
+}
+.opt{
+  appearance:none;-webkit-appearance:none;font-family:var(--f-body);
+  border:1px solid var(--rule);background:var(--card);color:var(--ink-2);
+  padding:9px 2px 8px;cursor:pointer;text-align:center;line-height:1.35;
+  transition:background .12s,color .12s,border-color .12s;
+}
+.opt b{display:block;font-family:var(--f-mono);font-size:.82rem;font-weight:700}
+.opt span{display:block;font-size:.58rem;letter-spacing:.02em;margin-top:2px;color:var(--ink-3)}
+.opt:hover{border-color:var(--ink-2);color:var(--ink)}
+.opt[aria-checked="true"]{background:var(--red);border-color:var(--red);color:var(--red-ink)}
+.opt[aria-checked="true"] span{color:var(--red-ink);opacity:.85}
+
+.nav{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding-top:28px;border-top:1px solid var(--rule)}
+.nav .left{margin-right:auto}
+.hint{font-family:var(--f-mono);font-size:.68rem;letter-spacing:.06em;color:var(--ink-3)}
+
+/* ══ results ══ */
+.headline{border-top:3px solid var(--red);padding-top:20px}
+.verdict{font-family:var(--f-disp);font-size:clamp(1.7rem,7vw,2.5rem);line-height:1.3;letter-spacing:.03em;margin:6px 0 0}
+.verdict em{font-style:normal;color:var(--red)}
+.verdict .pts{white-space:nowrap}
+
+.gauge{border:1px solid var(--rule);padding:18px 18px 16px;background:var(--card)}
+.gauge .num{font-family:var(--f-mono);font-size:2rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.gauge .num i{font-style:normal;font-size:.85rem;font-weight:400;margin-left:3px;color:var(--ink-3)}
+
+.row{padding:13px 0;border-top:1px solid var(--rule-2)}
+.row:first-child{border-top:1px solid var(--rule)}
+.rowtop{display:flex;align-items:baseline;gap:10px;margin-bottom:7px}
+.rk{font-family:var(--f-mono);font-size:.68rem;color:var(--ink-3);width:1.6em;flex:none;font-variant-numeric:tabular-nums}
+.nm{font-size:.95rem;font-weight:700;letter-spacing:.02em;flex:1;min-width:0}
+.sc{font-family:var(--f-mono);font-size:1.15rem;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sc i{font-style:normal;font-size:.7rem;font-weight:400;color:var(--ink-3);margin-left:2px}
+.track{position:relative;height:9px;background:var(--card-2);margin-left:calc(1.6em + 10px)}
+.track::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--rule)}
+.fill{position:absolute;inset:0 auto 0 0;width:0;background:var(--red);animation:grow .7s cubic-bezier(.2,.7,.3,1) forwards;animation-delay:var(--d,0s)}
+@keyframes grow{to{width:var(--w)}}
+.row.rel .nm{color:var(--ink-2);font-weight:400}
+.row.axis{border-top:1px solid var(--rule);margin-top:14px;padding-top:16px}
+.row.axis .fill{background:var(--teal)}
+.row.axis .nm{color:var(--teal)}
+.row.axis .sc{color:var(--teal)}
+.legend{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:.62rem;letter-spacing:.08em;color:var(--ink-3);margin-top:8px;padding-left:calc(1.6em + 10px)}
+
+.panel{border:1px solid var(--rule);background:var(--card)}
+.panel .ph{background:var(--red);color:var(--red-ink);padding:12px 18px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.panel.tealp .ph{background:var(--teal)}
+.panel .ph .k{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.14em}
+.panel .ph .t{font-family:var(--f-disp);font-size:1.15rem;letter-spacing:.03em}
+.panel .pb{padding:18px;display:flex;flex-direction:column;gap:16px}
+.def{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:6px 14px;font-size:.86rem;line-height:1.8}
+.def dt{font-family:var(--f-mono);font-size:.64rem;letter-spacing:.12em;color:var(--ink-3);padding-top:.45em}
+.def dd{margin:0}
+@media (max-width:480px){.def{grid-template-columns:1fr;gap:2px}.def dt{padding-top:8px}}
+.note{border-left:3px solid var(--red);background:var(--red-soft);padding:12px 14px;font-size:.83rem;line-height:1.8}
+.panel.tealp .note{border-left-color:var(--teal);background:var(--teal-soft)}
+
+.mtx{width:100%;border-collapse:collapse;font-size:.86rem}
+.mtx th,.mtx td{text-align:left;vertical-align:top;padding:11px 12px;border-top:1px solid var(--rule-2)}
+.mtx tr:first-child th,.mtx tr:first-child td{border-top:1px solid var(--rule)}
+.mtx th{font-family:var(--f-mono);font-size:.64rem;letter-spacing:.1em;color:var(--ink-3);white-space:nowrap;width:7em;font-weight:400;padding-top:14px}
+.mtx td{line-height:1.7}
+.scroller{overflow-x:auto}
+
+.idx{display:flex;flex-direction:column;gap:0}
+.idx div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;padding:11px 0;border-top:1px solid var(--rule-2);font-size:.86rem;line-height:1.75}
+.idx div:first-child{border-top:1px solid var(--rule)}
+.idx b{font-family:var(--f-mono);font-size:.66rem;letter-spacing:.1em;color:var(--red);font-weight:700;padding-top:.4em;white-space:nowrap}
+.idx .ax b{color:var(--teal)}
+
+.caveats{font-size:.82rem;line-height:1.85;color:var(--ink-2)}
+.caveats li{margin-bottom:9px}
+.caveats ul{margin:0;padding-left:1.2em}
+
+.share{border:1px dashed var(--rule);padding:16px;background:var(--card)}
+.share pre{
+  font-family:var(--f-mono);font-size:.76rem;line-height:1.9;margin:0 0 14px;
+  white-space:pre-wrap;word-break:break-word;color:var(--ink-2);font-variant-numeric:tabular-nums;
+}
+.toast{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.08em;color:var(--red);margin-left:10px}
+.foot{font-family:var(--f-mono);font-size:.64rem;letter-spacing:.1em;color:var(--ink-3);line-height:2;border-top:1px solid var(--rule);padding-top:16px}
+</style>
+
+<div class="wrap">
+  <header class="cover">
+    <p class="eyebrow">診断ツール／全41問</p>
+    <div class="ttl"><h1 data-ghost="マルクス主義診断">マルクス主義診断</h1></div>
+    <p class="lede">マルクス主義は単一の国家制度でも、単一の政党モデルでもない。この診断は、主要8系統と、そこへ還元できない宗教的解放思想の交差軸について、あなたの考えがどの程度合致するかを0〜100点で採点する。</p>
+    <p class="meta">参照資料：マルクス主義の一般的分類（2026年8月8日）／8系統＋独立軸1</p>
+  </header>
+
+  <main id="app"></main>
+</div>
+
+<script>
+"use strict";
+
+/* ───────── 型の定義（参照資料 §4・§5・§6・§8 に基づく） ───────── */
+const TYPES = [
+  { k:"A", name:"古典的マルクス主義", short:"古典",
+    desc:"マルクス／エンゲルス、第二インターナショナル期の正統派マルクス主義などを中心に、資本・階級・価値・労働・歴史発展を理論的基礎として扱う系統。",
+    fig:"マルクス／エンゲルス／正統派マルクス主義／第二インターナショナルの理論的主流",
+    core:"資本主義の歴史性／階級関係／価値・剰余価値／労働者階級の自己解放",
+    warn:"「古典的」は価値判断ではなく、出発点・基礎理論という意味。後世の多くの潮流がここから枝分かれする。",
+    col:"cl", idx:"資本・価値・剰余価値の基礎理論／正統派マルクス主義／第二インターナショナル期の論争" },
+
+  { k:"B", name:"社会民主主義・修正主義系", short:"社民",
+    desc:"資本主義の崩壊を待つのではなく、議会・労働組合・社会政策・制度改革を通じて漸進的変革を目指す系統。",
+    fig:"ベルンシュタインの修正主義／議会主義的社会民主主義／福祉国家型左派の一部",
+    core:"改良と革命の関係／議会政治／労働組合／社会保障・再分配",
+    warn:"現代の社会民主主義政党の多くは、歴史的にはマルクス主義から出発していても、現在はマルクス主義を自認しない。ローザ・ルクセンブルクは社会民主主義運動内部にいたが、修正主義には強く反対したため、この系統へ単純に包摂しない。",
+    col:"cl", idx:"修正主義論争／議会主義的社会民主主義／改良と革命をめぐる論争" },
+
+  { k:"C", name:"レーニン主義系", short:"レーニン",
+    desc:"帝国主義時代の革命、前衛党、国家権力、民族自決をめぐって形成されたレーニン由来の巨大な系統。20世紀共産主義運動の中心的系譜の一つ。",
+    fig:"レーニン主義／マルクス・レーニン主義／スターリン主義／トロツキズム／反修正主義的ML諸派",
+    core:"前衛党／帝国主義論／民族自決／革命国家・移行国家／国際革命と一国社会主義の論争",
+    warn:"「レーニン主義」「マルクス・レーニン主義」「スターリン主義」は同義ではない。トロツキズムもレーニン主義系だが、スターリン体制を批判する。",
+    col:"ln", idx:"レーニン主義／マルクス・レーニン主義／トロツキズム／帝国主義論" },
+
+  { k:"D", name:"中国・ゲリラ革命系", short:"ゲリラ革命",
+    desc:"農民人口の大きい社会、植民地・半植民地、山岳・農村地域などでの革命戦略を発達させた系統。ゲリラ戦を共有しても理論は同一ではない。",
+    fig:"毛沢東思想／毛沢東主義／ゲバラ主義（ゲバリズム）／フォコ理論／ホー・チ・ミン思想／カストロ主義",
+    core:"農民・農村の革命主体性／長期人民戦争／ゲリラ戦／民族解放／革命的主体形成",
+    warn:"毛沢東主義とゲバラ主義は区別する。毛沢東主義は大衆路線・農村根拠地・長期人民戦争を重視し、ゲバラ主義では小規模な武装前衛（フォコ）が革命条件を促進し得るという発想が強い。",
+    col:"th", idx:"毛沢東思想／毛沢東主義／長期人民戦争／ゲバラ主義／フォコ理論／カストロ主義" },
+
+  { k:"E", name:"反官僚・自治系", short:"反官僚・自治",
+    desc:"党や国家が労働者を「代表」することで、労働者自身の自己統治が失われる危険を批判する系統。",
+    fig:"左翼共産主義／評議会共産主義／労働者自主管理／自律主義マルクス主義／リバタリアン・マルクス主義",
+    core:"労働者評議会／反官僚制／自己管理／党による代行への批判／直接行動・自治",
+    warn:"「共産主義＝巨大国家」という先入観を崩すうえで重要。国家所有それ自体を社会主義の完成とみなさない。",
+    col:"ab", idx:"評議会共産主義／左翼共産主義／自律主義マルクス主義／労働者自主管理" },
+
+  { k:"F", name:"西欧マルクス主義", short:"西欧",
+    desc:"西欧で革命が実現しなかった理由を、経済だけでなく文化、意識、教育、国家、市民社会、日常生活から再考した広い理論的系統。",
+    fig:"ルカーチ／グラムシ／フランクフルト学派／マルクス主義的人間主義／構造主義的マルクス主義／ユーロコミュニズム（部分的に重なる）",
+    core:"物象化／ヘゲモニー／文化産業／疎外／イデオロギー装置／知的・文化的闘争",
+    warn:"「西欧マルクス主義」は政治組織ではなく、思想史上の広い括り。ユーロコミュニズムは政党戦略であり、完全に同じレベルの分類ではない。",
+    col:"we", idx:"グラムシ／フランクフルト学派／ルカーチ／構造主義的マルクス主義／マルクス主義的人間主義" },
+
+  { k:"G", name:"反植民地・第三世界系", short:"反植民地",
+    desc:"資本主義を欧州内部の階級関係だけでなく、植民地主義、民族解放、帝国主義、中心―周縁関係から分析する系統。",
+    fig:"ファノン／マリアテギ／カブラル／民族解放型マルクス主義／従属理論／世界システム論",
+    core:"植民地主義／民族解放／帝国主義／人種化／中心―周縁／民族ブルジョワジー批判",
+    warn:"ホー・チ・ミン思想などはDとGの双方にまたがる。革命戦略で見るか、反植民地主義で見るかによって分類先が変わる。",
+    col:"th", idx:"ファノン／マリアテギ／カブラル／民族解放型マルクス主義／従属理論／世界システム論" },
+
+  { k:"H", name:"現代拡張系", short:"現代拡張",
+    desc:"古典的マルクス主義が相対的に弱く扱ったジェンダー、人種、再生産労働、生態、植民地性、宗教などを資本主義分析へ統合する現代的展開。",
+    fig:"マルクス主義フェミニズム／社会的再生産論／ブラック・マルクス主義／人種資本主義論／エコ・マルクス主義／脱植民地思想・宗教的解放思想との交差",
+    core:"再生産労働／人種化／奴隷制・植民地主義／生態的危機／脱商品化／宗教と解放",
+    warn:"「現代拡張」は単一学派名ではなく、この資料上の整理用カテゴリー。ブラック・マルクス主義や宗教的解放思想は、それ自体が欧州マルクス主義へ批判を向ける独自系譜でもある。",
+    col:"ex", idx:"マルクス主義フェミニズム／社会的再生産論／ブラック・マルクス主義／人種資本主義論／エコ・マルクス主義／代謝の亀裂論" }
+];
+
+const AXIS_R = {
+  k:"R", name:"宗教的解放思想との交差", short:"宗教交差",
+  desc:"参照資料が「独立軸として扱う」と明記した項目。8系統のどれか一つへ単純に還元できず、どの型とも重なりうる。主体＝信仰共同体＋被抑圧者、国家＝国家の偶像化への批判、国際性＝普遍的正義と連帯、支配の焦点＝偶像化・受動化・圧制、という形で他のマルクス主義潮流と交差する。",
+  fig:"解放の神学／イスラム社会主義／宗教的反帝国主義／宗教的解放思想との交差",
+  warn:"これは8系統と並ぶ「9番目の型」ではない。順位表では独立軸として別に表示している。",
+  idx:"解放の神学／イスラム社会主義／宗教的反帝国主義との交差"
+};
+
+/* 比較マトリクス（参照資料 §6） */
+const MATRIX = {
+  cl:{ label:"古典・社民系", 主体:"工業労働者", 組織:"大衆政党／議会", 国家:"改革の場", 国際性:"国際主義と改革の緊張", 焦点:"資本と階級", 社会主義像:"平等化・社会化" },
+  ln:{ label:"レーニン系", 主体:"労働者＋前衛党", 組織:"前衛党", 国家:"革命国家・移行国家", 国際性:"国際革命／一国社会主義論争", 焦点:"党・国家・帝国主義", 社会主義像:"国有化／計画／革命権力" },
+  ab:{ label:"反官僚・自治", 主体:"労働者自治", 組織:"評議会・自治", 国家:"国家を警戒／分解", 国際性:"国境より自治", 焦点:"官僚制", 社会主義像:"自主管理" },
+  th:{ label:"中国・第三世界", 主体:"農民・被植民者", 組織:"人民戦争・民族解放組織", 国家:"解放国家を重視", 国際性:"反帝・民族解放", 焦点:"植民地主義・従属", 社会主義像:"民族解放と社会変革" },
+  we:{ label:"西欧批判理論", 主体:"文化・意識の担い手も重視", 組織:"知的・文化闘争", 国家:"国家＋市民社会・ヘゲモニー分析", 国際性:"文化的・知的国際性", 焦点:"文化・ヘゲモニー", 社会主義像:"意識変革を含む解放" },
+  ex:{ label:"現代拡張", 主体:"女性・人種化された民衆・再生産労働など", 組織:"運動ネットワーク", 国家:"国家＋家庭＋自然も分析", 国際性:"植民地主義・人種・気候の世界性", 焦点:"ジェンダー・人種・再生産・生態", 社会主義像:"脱商品化・再生産の再編" }
+};
+const MATRIX_R = { 主体:"信仰共同体＋被抑圧者", 国家:"国家の偶像化への批判", 国際性:"普遍的正義と連帯", 焦点:"偶像化・受動化・圧制" };
+const AXIS_ORDER = ["主体","組織","国家","国際性","焦点","社会主義像"];
+const AXIS_LABEL = { 主体:"主体", 組織:"党・組織", 国家:"国家", 国際性:"国際性", 焦点:"支配の焦点", 社会主義像:"社会主義像" };
+
+/* ───────── 設問 ───────── */
+const SECTIONS = [
+  "基礎原則 ── 資本主義をどう見るか",
+  "支配の中心をどこに見るか",
+  "誰が変革の主体か",
+  "どう闘うか ── 改良・組織・武装",
+  "党と国家をどう扱うか",
+  "意識・文化・人間",
+  "世界・自然・信仰"
+];
+
+const ITEMS = [
+  /* §1 基礎原則（参照資料 §2「全体に共有される基本原則」6項） */
+  { id:"b1", s:0, base:true, t:"資本主義は人類普遍の自然秩序ではなく、私的所有・市場・賃労働を軸に歴史的に形成された制度である。" },
+  { id:"b2", s:0, base:true, t:"貧困・失業・格差・差別は、個人の性格や努力だけでは説明できず、背後に構造がある。" },
+  { id:"b3", s:0, base:true, t:"階級は所得の多寡ではなく、生産手段への関係──生きるために労働力を売る位置かどうか──で決まる。" },
+  { id:"b4", s:0, base:true, t:"資本は単なる金銭ではなく、労働力を商品化し利潤を再投資することで自己増殖する社会的な力だ。" },
+  { id:"b5", s:0, base:true, t:"解放は上からの慈善や恩恵ではなく、労働者・被抑圧者自身の組織化によって実現する。" },
+  { id:"b6", s:0, base:true, t:"国家・法・警察・軍は、既存の所有・階級関係から切り離された中立の機関ではない。" },
+
+  /* §2 支配の中心 */
+  { id:"q4",  s:1, t:"理論の出発点は、価値・剰余価値・搾取という経済過程の分析にある。", w:{A:3,F:-2,H:-1,G:-1,R:-1} },
+  { id:"q7",  s:1, t:"帝国主義は資本主義の一段階であり、世界の戦争と分割を説明する鍵だ。", w:{C:3,G:2} },
+  { id:"q17", s:1, t:"官僚制と専門家支配は、資本と同じくらい根深い抑圧の形態だ。", w:{E:3,C:-2} },
+  { id:"q19", s:1, t:"革命が起きないのは経済状態のせいではなく、人々の常識・文化・意識が支配されているからだ。", w:{F:3,A:-2,G:-1} },
+  { id:"q24", s:1, t:"資本主義は、植民地支配と収奪なしには成立しなかった。", w:{G:3,H:2,A:-1} },
+  { id:"q28", s:1, t:"家事・育児・介護といった無償の再生産労働こそ、資本主義の隠れた土台だ。", w:{H:3,A:-1} },
+
+  /* §3 主体 */
+  { id:"q5",  s:2, t:"賃労働者（労働者階級）こそが変革の中心的な主体である。", w:{A:3,C:1,D:-1,G:-2,H:-2} },
+  { id:"q11", s:2, t:"農民や、都市の外に置かれた人々こそが巨大な革命の力になりうる。", w:{D:3,G:2,A:-2} },
+  { id:"q29", s:2, t:"人種差別は資本主義の副産物ではなく、その構成要素である。", w:{H:3,G:2} },
+  { id:"q35", s:2, t:"被抑圧者の共同体は、政党とは別に、それ自体が解放の主体になりうる。", w:{R:2,E:2,D:1} },
+  { id:"q14", s:2, t:"新しい社会は、新しい人間──道徳的動機と献身──の形成なしにはありえない。", w:{D:2,F:1,R:1} },
+
+  /* §4 闘い方 */
+  { id:"q1",  s:3, t:"議会選挙と法改正の積み重ねによって、資本主義の害悪は実質的に是正できる。", w:{B:3,C:-2,D:-2,E:-1,G:-2,H:-1} },
+  { id:"q3",  s:3, t:"「革命」よりも「改革の積み重ね」の方が、現実に生きている人々を救う。", w:{B:3,C:-2,D:-2,E:-1,G:-1,H:-1} },
+  { id:"q6",  s:3, t:"資本主義はその内的矛盾によって、いずれ歴史的な限界に達する。", w:{A:2,B:-1,F:-1} },
+  { id:"q8",  s:3, t:"訓練された組織と明確な路線がなければ、大衆の怒りは分散して消えてしまう。", w:{C:3,E:-2,H:-1} },
+  { id:"q12", s:3, t:"大衆の中に入り、大衆から学び、長い時間をかけて根拠地を築くべきだ。", w:{D:3,E:1} },
+  { id:"q13", s:3, t:"少数の献身的な武装集団の行動が、革命の条件そのものを作り出しうる。", w:{D:3,B:-2,E:-1,F:-2} },
+  { id:"q18", s:3, t:"中央の指令を待たず、現場で直接行動を起こすことに意味がある。", w:{E:3,B:-1,C:-1} },
+
+  /* §5 党と国家 */
+  { id:"q2",  s:4, t:"賃上げ・社会保障・労働法制の前進こそ、最も確実で具体的な成果だ。", w:{B:3,C:-1,H:-1} },
+  { id:"q9",  s:4, t:"革命の後にも、当面は強力な移行期の国家権力が必要である。", w:{C:3,E:-3,B:-1} },
+  { id:"q10", s:4, t:"一国だけの社会主義は不安定であり、革命は国際的に波及しなければ完成しない。", w:{C:2,G:1} },
+  { id:"q15", s:4, t:"労働者評議会のような、下からの直接の自己統治こそが社会主義の核心だ。", w:{E:3,C:-2} },
+  { id:"q16", s:4, t:"国有化しただけの経済は社会主義ではなく、官僚の支配になりうる。", w:{E:3,C:-2} },
+  { id:"q27", s:4, t:"自国の支配層（民族ブルジョワジー）も、外国の支配者と同じく批判の対象だ。", w:{G:2,C:1} },
+
+  /* §6 意識・文化 */
+  { id:"q20", s:5, t:"メディア・教育・娯楽は、支配を「自然なもの」に見せる装置として働いている。", w:{F:3,H:1} },
+  { id:"q21", s:5, t:"闘争はまず、知的・文化的な陣地を取ることから始まる。", w:{F:3,D:-1} },
+  { id:"q22", s:5, t:"疎外──自分の生が自分のものでないと感じる状態──こそ、最も根本的な問題だ。", w:{F:3,R:1} },
+  { id:"q23", s:5, t:"個人の意志よりも、構造とイデオロギー装置が人間の行動を規定している。", w:{F:2,H:1} },
+
+  /* §7 世界・自然・信仰 */
+  { id:"q25", s:6, t:"世界は中心と周縁に分かれ、周縁の貧困は中心の富の条件になっている。", w:{G:3,H:1} },
+  { id:"q26", s:6, t:"民族解放の闘いは、階級闘争と切り離すことができない。", w:{G:3,D:1} },
+  { id:"q30", s:6, t:"気候危機と自然の破壊は、資本蓄積の論理そのものから生じている。", w:{H:3} },
+  { id:"q31", s:6, t:"ジェンダー・人種・生態を扱わない階級論は、現実を捉えそこねる。", w:{H:3,A:-2} },
+  { id:"q32", s:6, t:"信仰や祈りは、抑圧への闘いを弱めるどころか、その根拠になりうる。", w:{R:3} },
+  { id:"q33", s:6, t:"国家や市場が「絶対のもの」として崇められること自体が、打倒すべき偶像化だ。", w:{R:3,E:1} },
+  { id:"q34", s:6, t:"解放の神学やイスラム社会主義のように、宗教は反帝国主義の言語になりうる。", w:{R:3,G:1} }
+];
+
+const OPTS = [
+  { v:1, n:"1", l:"違う" },
+  { v:2, n:"2", l:"やや違う" },
+  { v:3, n:"3", l:"中間" },
+  { v:4, n:"4", l:"ややそう" },
+  { v:5, n:"5", l:"強くそう" }
+];
+
+/* ───────── state ───────── */
+const STORE = "marx-dx-v1";
+let answers = {};
+let screen = -1; /* -1 = intro, 0..6 = sections, 7 = results */
+
+try { const s = localStorage.getItem(STORE); if (s) answers = JSON.parse(s) || {}; } catch (e) { /* storage unavailable */ }
+function save(){ try { localStorage.setItem(STORE, JSON.stringify(answers)); } catch (e) { /* ignore */ } }
+
+const app = document.getElementById("app");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+const val = id => (answers[id] || 3) - 3;
+
+/* ───────── 採点 ─────────
+   回答 1〜5 を −2〜+2 に中心化し、重み付き合計を取る。
+   得点 = (合計 + 2Σ|w|) / (4Σ|w|) × 100。50点＝中立。          */
+function compute(){
+  const raw = {}, den = {};
+  TYPES.concat([AXIS_R]).forEach(t => { raw[t.k] = 0; den[t.k] = 0; });
+  let bRaw = 0, bDen = 0;
+
+  ITEMS.forEach(it => {
+    const v = val(it.id);
+    if (it.base) { bRaw += v * 3; bDen += 3; return; }
+    for (const k in it.w) { raw[k] += it.w[k] * v; den[k] += Math.abs(it.w[k]); }
+  });
+
+  const pct = {};
+  for (const k in raw) pct[k] = Math.round((raw[k] + 2 * den[k]) / (4 * den[k]) * 100);
+  const base = Math.round((bRaw + 2 * bDen) / (4 * bDen) * 100);
+
+  const ranked = TYPES.map(t => ({ t, score: pct[t.k] })).sort((a, b) => b.score - a.score);
+  return { pct, base, ranked, r: pct.R };
+}
+
+/* 系統内部の傾き（参照資料 §7「分類上の注意」に対応） */
+function subTendency(k){
+  const cmp = (a, b, ta, tb, tm) => val(a) > val(b) ? ta : val(b) > val(a) ? tb : tm;
+  switch (k) {
+    case "C": {
+      const s = val("q10") + val("q17");
+      return s >= 2 ? "系統内では、国際革命・反官僚を重視する<b>トロツキズム</b>寄り。"
+           : s <= -1 ? "系統内では、党国家・一国社会主義を軸とする<b>マルクス・レーニン主義</b>寄り。"
+           : "系統内では、トロツキズムとマルクス・レーニン主義のあいだ。";
+    }
+    case "D": return "系統内では、" + cmp("q12","q13",
+        "大衆路線・農村根拠地・長期人民戦争を重視する<b>毛沢東主義</b>寄り。",
+        "小規模な武装前衛が革命条件を促進しうるとする<b>ゲバラ主義／フォコ理論</b>寄り。",
+        "毛沢東主義とゲバラ主義のあいだ。");
+    case "E": return "系統内では、" + cmp("q15","q18",
+        "労働者評議会を中心に置く<b>評議会共産主義</b>寄り。",
+        "現場の自律的闘争を重視する<b>自律主義マルクス主義</b>寄り。",
+        "評議会共産主義と自律主義のあいだ。");
+    case "F": return "系統内では、" + cmp("q22","q23",
+        "疎外と主体性を軸にする<b>マルクス主義的人間主義</b>寄り。",
+        "構造とイデオロギー装置を軸にする<b>構造主義的マルクス主義</b>寄り。",
+        "人間主義と構造主義のあいだ。");
+    case "G": return "系統内では、" + cmp("q25","q26",
+        "中心―周縁を分析する<b>従属理論・世界システム論</b>寄り。",
+        "<b>民族解放型マルクス主義</b>寄り。",
+        "従属理論と民族解放論のあいだ。");
+    case "H": {
+      const c = [["q28","再生産労働を軸にする<b>社会的再生産論・マルクス主義フェミニズム</b>"],
+                 ["q29","人種化と奴隷制を軸にする<b>人種資本主義論・ブラック・マルクス主義</b>"],
+                 ["q30","自然の物質代謝を軸にする<b>エコ・マルクス主義</b>"]];
+      c.sort((a, b) => val(b[0]) - val(a[0]));
+      return "系統内では、" + c[0][1] + "に最も近い。";
+    }
+    default: return "";
+  }
+}
+
+function band(n){
+  return n >= 80 ? "強く合致" : n >= 65 ? "明確に合致" : n >= 55 ? "やや合致"
+       : n >= 45 ? "中立" : n >= 30 ? "やや距離がある" : "距離がある";
+}
+function baseBand(n){
+  return n >= 75 ? "マルクス主義的な分析の前提と強く親和する。"
+       : n >= 58 ? "マルクス主義的な分析の前提とおおむね親和する。"
+       : n >= 42 ? "前提の一部だけを共有している。以下の型別得点は、あくまで相対的な傾きとして読むこと。"
+       : "前提そのものに距離がある。以下の型別得点は「どちらかといえば」の相対的な傾きにすぎない。";
+}
+
+/* ───────── 画面 ───────── */
+function render(){
+  if (screen === -1) return renderIntro();
+  if (screen === 7)  return renderResult();
+  return renderSection(screen);
+}
+
+function renderIntro(){
+  const answered = ITEMS.filter(i => answers[i.id]).length;
+  app.innerHTML = `
+  <div class="stack g32">
+    <div class="stack g16">
+      <p class="lbl">採点方式</p>
+      <div class="stack g12 small">
+        <p>41問すべてに5段階（1＝違う 〜 5＝強くそう思う）で答える。回答は中心化され、各設問が持つ重みに従って9つの尺度へ配分される。<b>50点が中立</b>であり、それより上は合致、下は距離を意味する。</p>
+        <p>採点対象は、参照資料が整理した<b>主要8系統</b>（古典／社民・修正主義／レーニン主義／中国・ゲリラ革命／反官僚・自治／西欧／反植民地・第三世界／現代拡張）。加えて、資料が「独立軸として扱う」と明記した<b style="color:var(--teal)">宗教的解放思想との交差</b>を、順位表とは別枠で採点する。</p>
+        <p>冒頭6問は資料 §2「全体に共有される基本原則」に対応し、型別得点とは別に<b>基礎度</b>として集計される。</p>
+      </div>
+    </div>
+    <hr class="rule">
+    <div class="stack g16">
+      <p class="lbl">結果に出るもの</p>
+      <ul class="caveats" style="margin:0;padding-left:1.2em">
+        <li>9尺度の得点表（◯◯型 ◯◯点）と順位</li>
+        <li>最上位の型の解説・代表的潮流・中心的論点・分類上の注意</li>
+        <li>系統内部の傾き（毛沢東主義かゲバラ主義か、人間主義か構造主義か 等）</li>
+        <li>比較マトリクス6軸（主体／党・組織／国家／国際性／支配の焦点／社会主義像）のプロフィール</li>
+        <li>次に読むべき潮流・ラベル（速引き索引）</li>
+      </ul>
+    </div>
+    <div class="nav">
+      <button class="btn" id="go">${answered ? "続きから始める" : "診断を始める"}</button>
+      ${answered ? `<button class="btn ghost" id="reset">最初からやり直す</button><span class="hint">${answered} / ${ITEMS.length} 問 回答済み</span>` : `<span class="hint">所要 約5分</span>`}
+    </div>
+  </div>`;
+
+  document.getElementById("go").onclick = () => {
+    const first = SECTIONS.findIndex((_, si) => ITEMS.some(i => i.s === si && !answers[i.id]));
+    screen = first === -1 ? 7 : first;
+    render(); jump();
+  };
+  const rs = document.getElementById("reset");
+  if (rs) rs.onclick = () => { answers = {}; save(); screen = 0; render(); jump(); };
+}
+
+function renderSection(si){
+  const items = ITEMS.filter(i => i.s === si);
+  const total = ITEMS.length;
+  const done = ITEMS.filter(i => answers[i.id]).length;
+
+  app.innerHTML = `
+  <div class="prog">
+    <div class="top">
+      <span class="sec">${esc(SECTIONS[si])}</span>
+      <span class="cnt">${String(done).padStart(2,"0")} / ${total}</span>
+    </div>
+    <div class="ptrack"><div class="pfill" style="width:${done / total * 100}%"></div></div>
+  </div>
+  <div id="qs">${items.map(it => qHTML(it)).join("")}</div>
+  <div class="nav">
+    <div class="left">${si > 0 ? `<button class="btn ghost" id="prev">← 戻る</button>` : `<button class="btn ghost" id="prev">← 説明へ</button>`}</div>
+    <span class="hint" id="remain"></span>
+    <button class="btn" id="next">${si === SECTIONS.length - 1 ? "結果を見る" : "次へ →"}</button>
+  </div>`;
+
+  app.querySelectorAll(".opt").forEach(b => { b.onclick = () => pick(b.dataset.q, +b.dataset.v); });
+  document.getElementById("prev").onclick = () => { screen = si - 1; render(); jump(); };
+  document.getElementById("next").onclick = () => { screen = si + 1; render(); jump(); };
+  syncNav(si);
+}
+
+function qHTML(it){
+  const cur = answers[it.id];
+  const n = ITEMS.indexOf(it) + 1;
+  return `<div class="q${cur ? " done" : ""}" id="q-${it.id}">
+    <div class="qn">${String(n).padStart(2,"0")}</div>
+    <p class="qt">${esc(it.t)}</p>
+    <div class="scale" role="radiogroup" aria-label="${esc(it.t)}">
+      ${OPTS.map(o => `<button class="opt" role="radio" data-q="${it.id}" data-v="${o.v}" aria-checked="${cur === o.v}"><b>${o.n}</b><span>${o.l}</span></button>`).join("")}
+    </div>
+  </div>`;
+}
+
+function pick(id, v){
+  answers[id] = v; save();
+  const box = document.getElementById("q-" + id);
+  box.classList.add("done");
+  box.querySelectorAll(".opt").forEach(b => b.setAttribute("aria-checked", String(+b.dataset.v === v)));
+  const si = ITEMS.find(i => i.id === id).s;
+  const done = ITEMS.filter(i => answers[i.id]).length;
+  document.querySelector(".pfill").style.width = (done / ITEMS.length * 100) + "%";
+  document.querySelector(".cnt").textContent = String(done).padStart(2,"0") + " / " + ITEMS.length;
+  syncNav(si);
+
+  const nextUn = ITEMS.filter(i => i.s === si && !answers[i.id])[0];
+  if (nextUn) document.getElementById("q-" + nextUn.id).scrollIntoView({ behavior:"smooth", block:"center" });
+}
+
+function syncNav(si){
+  const left = ITEMS.filter(i => i.s === si && !answers[i.id]).length;
+  const nx = document.getElementById("next"), rm = document.getElementById("remain");
+  if (!nx) return;
+  nx.disabled = left > 0;
+  rm.textContent = left > 0 ? `残り ${left} 問` : "";
+}
+
+function jump(){ window.scrollTo({ top:0, behavior:"instant" in document.documentElement.style ? "instant" : "auto" }); }
+
+/* ───────── 結果 ───────── */
+function renderResult(){
+  const R = compute();
+  const top = R.ranked[0], second = R.ranked[1];
+  const rows = R.ranked.map((x, i) => rowHTML(i + 1, x.t.name + "型", x.score, i, i > 2));
+  const axisRow = `<div class="row axis">
+      <div class="rowtop"><span class="rk">軸</span><span class="nm">${AXIS_R.name}</span><span class="sc">${R.r}<i>点</i></span></div>
+      <div class="track"><span class="fill" style="--w:${R.r}%;--d:.6s"></span></div>
+    </div>`;
+
+  const cols = [];
+  const seen = {};
+  [top, second].forEach(x => { if (!seen[x.t.col]) { seen[x.t.col] = 1; cols.push(x.t.col); } });
+
+  const shareText = [
+    "【マルクス主義診断】",
+    ...R.ranked.slice(0, 3).map((x, i) => `${i + 1}位 ${x.t.name}型 ${x.score}点`),
+    `独立軸 ${AXIS_R.name} ${R.r}点`,
+    `基礎度 ${R.base}点`,
+    "── 参照：マルクス主義の一般的分類（主要8系統＋宗教交差軸）"
+  ].join("\n");
+
+  app.innerHTML = `
+  <div class="stack g32">
+
+    <div class="headline stack g8">
+      <p class="lbl">診断結果</p>
+      <p class="verdict"><em>${esc(top.t.name)}型</em> <span class="pts">${top.score}点</span></p>
+      <p class="small">${band(top.score)}。次点は${esc(second.t.name)}型 ${second.score}点。${top.score - second.score <= 4 ? "両者の差は僅かで、あなたの立場はこの二つの系統にまたがっている。" : ""}</p>
+    </div>
+
+    <div class="gauge stack g8">
+      <p class="lbl">基礎度 ── 全体に共有される基本原則との親和</p>
+      <p class="num">${R.base}<i>／100点</i></p>
+      <p class="small" style="margin:0">${baseBand(R.base)}</p>
+    </div>
+
+    <div class="stack g12">
+      <p class="lbl">主要8系統への合致度（50点＝中立）</p>
+      <div>${rows.join("")}${axisRow}</div>
+      <div class="legend"><span>0 距離</span><span>50 中立</span><span>合致 100</span></div>
+      <p class="small" style="margin-top:4px">宗教的解放思想との交差は、参照資料の指定どおり8系統と同列に順位づけせず、独立軸として別に採点している。</p>
+    </div>
+
+    ${panelHTML(top.t, top.score, false)}
+    ${second.score >= 55 ? panelHTML(second.t, second.score, true) : ""}
+    ${R.r >= 55 ? axisPanelHTML(R.r) : ""}
+
+    <div class="stack g12">
+      <p class="lbl">比較マトリクス上のあなたの位置</p>
+      <div class="scroller"><table class="mtx"><tbody>
+        ${AXIS_ORDER.map(a => `<tr>
+          <th>${AXIS_LABEL[a]}</th>
+          ${cols.map(c => `<td>${esc(MATRIX[c][a])}</td>`).join("")}
+        </tr>`).join("")}
+      </tbody></table></div>
+      <p class="small">列：${cols.map(c => esc(MATRIX[c].label)).join(" ／ ")}${R.r >= 55 ? `。宗教交差軸を重ねると、主体に「信仰共同体＋被抑圧者」、国家に「国家の偶像化への批判」、国際性に「普遍的正義と連帯」、支配の焦点に「偶像化・受動化・圧制」が加わる。` : "。"}</p>
+    </div>
+
+    <div class="stack g12">
+      <p class="lbl">次に読む ── 速引き索引</p>
+      <div class="idx">
+        ${R.ranked.slice(0, 3).map(x => `<div><b>${x.t.k}／${x.score}点</b><span>${esc(x.t.idx)}</span></div>`).join("")}
+        ${R.r >= 55 ? `<div class="ax"><b>軸／${R.r}点</b><span>${esc(AXIS_R.idx)}</span></div>` : ""}
+      </div>
+    </div>
+
+    <div class="stack g12">
+      <p class="lbl">結果を読むときの注意</p>
+      <div class="caveats"><ul>
+        <li>分類は便宜的であり、潮流同士は重なる。時代や地域によって意味も変化する。マルクス主義に唯一の公式分類表は存在しない。</li>
+        <li>系譜・自己呼称・他称・批判語・国家の公式思想・革命戦略が同じ表に混在している。すべてを同じレベルのカテゴリーとして扱わないこと。</li>
+        <li>マルクス・レーニン主義（公式教義名）とスターリン主義（統治モデルを指す分析語）は区別する。毛沢東思想（中国共産党の公式用語）と毛沢東主義（国際的潮流）も区別する。</li>
+        <li>ゲバラ主義は毛沢東主義の下位分類ではない。フォコ理論と長期人民戦争では組織化の発想が異なる。</li>
+        <li>マルクス主義 ≠ 共産主義一般 ≠ ソ連 ≠ スターリン体制。この診断はいずれの国家体制への支持も測っていない。</li>
+        <li>「マルクス主義に賛成か反対か」ではなく、「どのマルクス主義が、何を問題とし、どのような解放を構想しているのか」を測るための道具である。</li>
+      </ul></div>
+    </div>
+
+    <div class="share stack g8">
+      <p class="lbl">共有用テキスト</p>
+      <pre id="sharetext">${esc(shareText)}</pre>
+      <div class="nav" style="border:0;padding:0">
+        <button class="btn ghost" id="copy">コピー<span class="toast" id="toast"></span></button>
+        <button class="btn ghost" id="back">回答を修正する</button>
+        <button class="btn" id="again">最初からやり直す</button>
+      </div>
+    </div>
+
+    <p class="foot">出典：マルクス主義の一般的分類 ── 系譜・潮流・用語整理のための参照資料（2026年8月8日）<br>主要8系統＋宗教的解放思想との交差（独立軸）／全41問・9尺度</p>
+  </div>`;
+
+  document.getElementById("copy").onclick = () => {
+    const t = document.getElementById("toast");
+    const txt = document.getElementById("sharetext").textContent;
+    const ok = () => { t.textContent = "コピーしました"; setTimeout(() => t.textContent = "", 2200); };
+    const ng = () => { t.textContent = "コピーできません。手動で選択してください"; setTimeout(() => t.textContent = "", 3200); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, ng);
+    else ng();
+  };
+  document.getElementById("back").onclick = () => { screen = 0; render(); jump(); };
+  document.getElementById("again").onclick = () => { answers = {}; save(); screen = -1; render(); jump(); };
+}
+
+function rowHTML(rank, name, score, i, dim){
+  return `<div class="row${dim ? " rel" : ""}">
+    <div class="rowtop"><span class="rk">${rank}</span><span class="nm">${esc(name)}</span><span class="sc">${score}<i>点</i></span></div>
+    <div class="track"><span class="fill" style="--w:${score}%;--d:${(i * 0.06).toFixed(2)}s"></span></div>
+  </div>`;
+}
+
+function panelHTML(t, score, isSecond){
+  const sub = subTendency(t.k);
+  return `<div class="panel">
+    <div class="ph"><span class="k">${isSecond ? "第2位" : "第1位"} ／ ${t.k}</span><span class="t">${esc(t.name)}　${score}点</span></div>
+    <div class="pb">
+      <p style="font-size:.92rem;line-height:1.9;margin:0">${esc(t.desc)}</p>
+      ${sub ? `<p class="small" style="margin:0">${sub}</p>` : ""}
+      <dl class="def">
+        <dt>代表的潮流</dt><dd>${esc(t.fig)}</dd>
+        <dt>中心的論点</dt><dd>${esc(t.core)}</dd>
+      </dl>
+      <p class="note"><b>分類上の注意</b>　${esc(t.warn)}</p>
+    </div>
+  </div>`;
+}
+
+function axisPanelHTML(score){
+  return `<div class="panel tealp">
+    <div class="ph"><span class="k">独立軸 ／ R</span><span class="t">${esc(AXIS_R.name)}　${score}点</span></div>
+    <div class="pb">
+      <p style="font-size:.92rem;line-height:1.9;margin:0">${esc(AXIS_R.desc)}</p>
+      <dl class="def"><dt>関連する語</dt><dd>${esc(AXIS_R.fig)}</dd></dl>
+      <p class="note"><b>分類上の注意</b>　${esc(AXIS_R.warn)}</p>
+    </div>
+  </div>`;
+}
+
+/* キーボード：1〜5 で最初の未回答へ回答 */
+document.addEventListener("keydown", e => {
+  if (screen < 0 || screen > 6) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const n = +e.key;
+  if (!(n >= 1 && n <= 5)) return;
+  const un = ITEMS.filter(i => i.s === screen && !answers[i.id])[0];
+  if (un) { e.preventDefault(); pick(un.id, n); }
+});
+
+render();
+</script>
