@@ -1,0 +1,601 @@
+<title>思想家診断 ── あなたは誰の考え方に近いか</title>
+<style>
+:root{
+  --paper:#F7F8FA; --card:#FFFFFF; --card-2:#E9ECF1;
+  --ink:#15171C; --ink-2:#565C6B; --ink-3:#878DA0;
+  --rule:#DDE1E9; --rule-2:#EBEEF3;
+  --near:#D93A1E; --far:#4A5B7A; --on-ink:#FFFFFF;
+  --f1:#1B62D4; --f2:#0E9463; --f3:#DD2B20; --f4:#DE6E0C; --f5:#0B8CA0; --f6:#6E45C8;
+  --f-disp:"Hiragino Mincho ProN","HiraMinProN-W3","Yu Mincho",YuMincho,"Noto Serif JP","Songti SC",serif;
+  --f-body:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",YuGothic,"Noto Sans JP",Meiryo,system-ui,sans-serif;
+  --f-mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#13151A; --card:#1C1F26; --card-2:#272B34;
+    --ink:#EEF0F5; --ink-2:#A3A9B8; --ink-3:#767D8F;
+    --rule:#2F343E; --rule-2:#23272F;
+    --near:#FF6A4D; --far:#93A6C6; --on-ink:#13151A;
+    --f1:#6C99F2; --f2:#33C48C; --f3:#FF5F4C; --f4:#FF9B3D; --f5:#35BDD2; --f6:#AC8CF0;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#13151A; --card:#1C1F26; --card-2:#272B34;
+  --ink:#EEF0F5; --ink-2:#A3A9B8; --ink-3:#767D8F;
+  --rule:#2F343E; --rule-2:#23272F;
+  --near:#FF6A4D; --far:#93A6C6; --on-ink:#13151A;
+  --f1:#6C99F2; --f2:#33C48C; --f3:#FF5F4C; --f4:#FF9B3D; --f5:#35BDD2; --f6:#AC8CF0;
+}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-body);
+  font-size:16px;line-height:1.9;-webkit-text-size-adjust:100%}
+.wrap{max-width:680px;margin:0 auto;padding:0 22px 110px}
+:focus-visible{outline:2px solid var(--near);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+p{margin:0}
+.stack{display:flex;flex-direction:column}
+.g8{gap:8px}.g12{gap:12px}.g16{gap:16px}.g20{gap:20px}.g28{gap:28px}.g36{gap:36px}
+.lbl{font-family:var(--f-mono);font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-3)}
+.small{font-size:.85rem;line-height:1.9;color:var(--ink-2)}
+hr.rule{border:0;border-top:1px solid var(--rule);margin:0}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+
+/* ── 表紙：名鑑の扉 ── */
+.cover{padding:62px 0 34px}
+.cover .eyebrow{font-family:var(--f-mono);font-size:.66rem;letter-spacing:.24em;
+  text-transform:uppercase;color:var(--ink-3);margin:0 0 20px}
+.cover h1{font-family:var(--f-disp);font-weight:600;font-size:clamp(1.9rem,9vw,3.3rem);
+  line-height:1.18;letter-spacing:.03em;margin:0;text-wrap:balance}
+.cover h1 span{color:var(--near)}
+.cover .lede{margin:24px 0 0;font-size:1rem;line-height:2;max-width:33em;color:var(--ink-2)}
+.roster{display:flex;flex-wrap:wrap;gap:0 0;margin:30px 0 0;padding-top:18px;border-top:2px solid var(--near)}
+.roster span{font-family:var(--f-disp);font-size:1.02rem;letter-spacing:.02em;line-height:1.9;
+  padding-right:.7em;margin-right:.7em;border-right:1px solid var(--rule);white-space:nowrap}
+.roster span:last-child{border-right:0}
+
+/* ── 名鑑インデックス（説明画面） ── */
+.idxrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 14px;align-items:baseline;
+  padding:13px 0;border-top:1px solid var(--rule-2)}
+.idxrow:first-child{border-top:1px solid var(--rule)}
+.idxrow .nm{font-family:var(--f-disp);font-size:1.06rem;letter-spacing:.02em}
+.idxrow .yr{font-family:var(--f-mono);font-size:.68rem;color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.idxrow .one{grid-column:2/-1;font-size:.83rem;line-height:1.75;color:var(--ink-2);margin:0}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--fam);align-self:center}
+
+/* ── ボタン ── */
+.btn{font-family:var(--f-body);font-size:.95rem;font-weight:700;letter-spacing:.06em;
+  padding:15px 28px;border:0;border-radius:2px;background:var(--near);color:var(--on-ink);
+  cursor:pointer;transition:filter .15s,transform .05s}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{background:var(--card-2);color:var(--ink-3);cursor:not-allowed;filter:none}
+.btn.ghost{background:transparent;color:var(--ink-2);box-shadow:inset 0 0 0 1px var(--rule)}
+.btn.ghost:hover{color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink-3);filter:none}
+
+/* ── 進行 ── */
+.prog{position:sticky;top:0;z-index:20;background:var(--paper);padding:16px 0 12px}
+.prog .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px}
+.prog .sec{font-family:var(--f-disp);font-size:1.05rem;letter-spacing:.03em}
+.prog .cnt{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.08em;color:var(--ink-3);
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.ptrack{height:4px;background:var(--card-2);border-radius:2px;overflow:hidden}
+.pfill{height:100%;background:var(--near);transition:width .3s ease}
+
+/* ── 設問 ── */
+.q{display:grid;grid-template-columns:2.8em minmax(0,1fr);gap:0 14px;padding:24px 0;border-top:1px solid var(--rule-2)}
+.q:first-of-type{border-top:1px solid var(--rule)}
+.qn{font-family:var(--f-mono);font-size:.72rem;color:var(--ink-3);padding-top:.4em;font-variant-numeric:tabular-nums}
+.q.done .qn{color:var(--near)}
+.qt{font-size:1.02rem;line-height:1.85;margin:0 0 16px;text-wrap:pretty}
+.scale{grid-column:2;display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+@media (max-width:430px){.q{grid-template-columns:1fr;gap:0}.qn{padding:0 0 5px}.scale{grid-column:1}}
+.opt{appearance:none;-webkit-appearance:none;font-family:var(--f-body);border:0;border-radius:3px;
+  box-shadow:inset 0 0 0 1px var(--rule);background:var(--card);color:var(--ink-2);
+  padding:10px 2px 9px;cursor:pointer;text-align:center;line-height:1.35;
+  transition:background .12s,color .12s,box-shadow .12s}
+.opt b{display:block;font-family:var(--f-mono);font-size:.84rem;font-weight:700}
+.opt span{display:block;font-size:.58rem;margin-top:3px;color:var(--ink-3)}
+.opt:hover{box-shadow:inset 0 0 0 1px var(--ink-3);color:var(--ink)}
+.opt[aria-checked="true"]{background:var(--near);color:var(--on-ink);box-shadow:none}
+.opt[aria-checked="true"] span{color:var(--on-ink);opacity:.85}
+
+.nav{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding-top:30px;border-top:1px solid var(--rule)}
+.nav .left{margin-right:auto}
+.hint{font-family:var(--f-mono);font-size:.68rem;letter-spacing:.06em;color:var(--ink-3)}
+
+/* ── 順位表 ── */
+.rank{display:grid;grid-template-columns:1.8em auto minmax(0,1fr) auto;gap:0 12px;align-items:center;
+  padding:11px 0;border-top:1px solid var(--rule-2)}
+.rank:first-child{border-top:1px solid var(--rule)}
+.rank .r{font-family:var(--f-mono);font-size:.7rem;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.rank .nm{font-family:var(--f-disp);font-size:1rem;letter-spacing:.02em}
+.rank .bar{height:8px;background:var(--card-2);border-radius:4px;position:relative;overflow:hidden;min-width:40px}
+.rank .bar i{position:absolute;inset:0 auto 0 0;width:0;border-radius:4px;background:var(--fam);
+  animation:grow .65s cubic-bezier(.2,.7,.3,1) forwards;animation-delay:var(--d,0s)}
+@keyframes grow{to{width:var(--w)}}
+.rank .pc{font-family:var(--f-mono);font-size:1rem;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rank .pc i{font-style:normal;font-size:.66rem;font-weight:400;color:var(--ink-3);margin-left:1px}
+.rank.q3 .nm{color:var(--ink-2)}
+.rank.q3 .bar i{opacity:.4}
+.rank.lo .pc{color:var(--far)}
+
+/* ── 人物カード ── */
+.dos{border-radius:4px;background:var(--card);box-shadow:inset 0 0 0 1px var(--rule);overflow:hidden}
+.dos.far{background:transparent;box-shadow:inset 0 0 0 1px var(--rule)}
+.dh{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 16px;padding:20px 20px 16px;
+  border-bottom:1px solid var(--rule);align-items:start}
+.plate{font-family:var(--f-mono);font-size:.68rem;font-weight:700;letter-spacing:.1em;
+  color:var(--on-ink);background:var(--fam);padding:5px 9px;border-radius:2px;white-space:nowrap}
+.dos.far .plate{background:var(--far)}
+.dh .nm{font-family:var(--f-disp);font-size:1.42rem;line-height:1.35;letter-spacing:.03em;margin:0}
+.dh .yr{grid-column:2;font-family:var(--f-mono);font-size:.68rem;letter-spacing:.05em;color:var(--ink-3);
+  font-variant-numeric:tabular-nums;margin:2px 0 0}
+.dh .pcbig{grid-column:2;margin:12px 0 0;font-family:var(--f-mono);font-size:2rem;font-weight:700;
+  line-height:1;font-variant-numeric:tabular-nums;color:var(--fam)}
+.dos.far .dh .pcbig{color:var(--far)}
+.dh .pcbig i{font-style:normal;font-size:.42em;font-weight:400;color:var(--ink-3);margin-left:4px;letter-spacing:.04em}
+.dh .one{grid-column:2;margin:10px 0 0;font-size:.9rem;line-height:1.8;color:var(--ink-2)}
+@media (max-width:430px){
+  .dh{grid-template-columns:1fr;gap:8px 0}
+  .dh .nm,.dh .yr,.dh .pcbig,.dh .one{grid-column:1}
+  .plate{justify-self:start}
+}
+.db{padding:20px;display:flex;flex-direction:column;gap:18px}
+.db > p{font-size:.9rem;line-height:1.95;margin:0}
+
+/* 一致・不一致の抜き書き */
+.cite{display:flex;flex-direction:column;gap:0}
+.cite > div{padding:12px 0;border-top:1px solid var(--rule-2)}
+.cite > div:first-child{border-top:1px solid var(--rule)}
+.cite q{display:block;font-size:.87rem;line-height:1.8;quotes:"「" "」"}
+.cite .ans{display:flex;gap:14px;flex-wrap:wrap;margin-top:7px;
+  font-family:var(--f-mono);font-size:.68rem;letter-spacing:.04em;color:var(--ink-3)}
+.cite .ans b{font-weight:700;color:var(--ink);font-family:var(--f-body);font-size:.75rem;letter-spacing:0}
+.hd{font-family:var(--f-mono);font-size:.63rem;letter-spacing:.14em;color:var(--ink-3);margin:0 0 2px}
+.hd.n{color:var(--fam)} .hd.f{color:var(--far)}
+
+/* 30問の一致ストリップ */
+.strip{display:flex;gap:2px}
+.strip i{flex:1;height:16px;border-radius:1px;background:var(--card-2)}
+.strip i[data-d="0"]{background:var(--fam)}
+.strip i[data-d="1"]{background:var(--fam);opacity:.5}
+.strip i[data-d="2"]{background:var(--far);opacity:.35}
+.strip i[data-d="3"]{background:var(--far);opacity:.65}
+.strip i[data-d="4"]{background:var(--far)}
+.striplg{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  font-family:var(--f-mono);font-size:.6rem;letter-spacing:.06em;color:var(--ink-3);margin-top:7px}
+.striplg .key{display:flex;align-items:center;gap:4px}
+.striplg .key i{width:8px;height:8px;border-radius:1px;display:inline-block;margin-left:6px}
+.striplg .key i:first-child{margin-left:0}
+.striplg .k0{background:var(--fam)}
+.striplg .k1{background:var(--fam);opacity:.5}
+.striplg .k4{background:var(--far)}
+
+.works{font-family:var(--f-mono);font-size:.72rem;line-height:1.9;letter-spacing:.02em;color:var(--ink-2)}
+.warnbox{border-left:3px solid var(--near);background:var(--card);padding:14px 16px;
+  font-size:.85rem;line-height:1.85;border-radius:0 3px 3px 0}
+.caveats{font-size:.84rem;line-height:1.9;color:var(--ink-2)}
+.caveats ul{margin:0;padding-left:1.25em}
+.caveats li{margin-bottom:10px}
+.share{border-radius:4px;box-shadow:inset 0 0 0 1px var(--rule);padding:20px;background:var(--card)}
+.share pre{font-family:var(--f-mono);font-size:.76rem;line-height:2;margin:0 0 16px;
+  white-space:pre-wrap;word-break:break-word;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.toast{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.08em;color:var(--near);margin-left:10px}
+.foot{font-family:var(--f-mono);font-size:.64rem;letter-spacing:.09em;color:var(--ink-3);
+  line-height:2.1;border-top:1px solid var(--rule);padding-top:18px}
+</style>
+
+<div class="wrap">
+  <header class="cover">
+    <p class="eyebrow">自己診断／全30問・12人</p>
+    <h1>あなたは<span>誰の考え方</span>に近いか</h1>
+    <p class="lede">マルクス主義の思想家・革命家12人が、同じ30の問いにどう答えたかを、その著作と実践から推定した。あなたの答えのパターンと照らし合わせて、<b>近い3人</b>と<b>遠い3人</b>を出す。</p>
+    <div class="roster" id="roster"></div>
+  </header>
+  <main id="app"></main>
+</div>
+
+<script>
+"use strict";
+
+/* ═══ 12人 ═══ 立場は主要著作と実践からの推定 */
+const PEOPLE = [
+{ k:"MX", f:1, name:"カール・マルクス", orig:"Karl Marx", yr:"1818–1883　プロイセン → イギリス",
+  one:"資本主義を、自然でも永遠でもない歴史的な社会関係として解剖した。",
+  bio:"出発点を経済のしくみに置き、賃労働者の自己解放を軸に据えた。国家も宗教も、その土台から説明しようとする。ただし後世が「マルクス主義」と呼ぶ体系の多くは、彼の死後に整えられたものである。",
+  works:"『資本論』『共産党宣言』『経済学・哲学草稿』『ゴータ綱領批判』" },
+
+{ k:"RL", f:3, name:"ローザ・ルクセンブルク", orig:"Rosa Luxemburg", yr:"1871–1919　ポーランド → ドイツ",
+  one:"大衆の自発性を信頼し、改良主義と党の官僚化の双方を撃った。",
+  bio:"議会主義的な修正主義を厳しく批判しながら、レーニンの中央集権にも反対した。「自由とは、つねに異なって考える者の自由である」。民族自決権には懐疑的で、その点でレーニンと正面から対立した。ドイツ革命のさなかに虐殺された。",
+  works:"『社会改良か革命か』『大衆ストライキ・党・労働組合』『資本蓄積論』『ロシア革命論』" },
+
+{ k:"BS", f:2, name:"エドゥアルト・ベルンシュタイン", orig:"Eduard Bernstein", yr:"1850–1932　ドイツ",
+  one:"崩壊を待つのをやめ、日々の改良の積み重ねそのものに社会主義を見た。",
+  bio:"資本主義は自動的には崩壊しないと論じ、議会・労働組合・協同組合による漸進的な変革を主張した。「最終目標は何ものでもなく、運動がすべてである」。この主張が修正主義論争を引き起こした。",
+  works:"『社会主義の諸前提と社会民主党の任務』" },
+
+{ k:"LN", f:3, name:"ウラジーミル・レーニン", orig:"Vladimir Lenin", yr:"1870–1924　ロシア",
+  one:"前衛党と国家権力の問題を、革命の中心に据えた。",
+  bio:"職業革命家からなる規律ある党が必要だと考え、帝国主義を資本主義の一段階として分析した。被抑圧民族の自決権を強く支持した点で、ローザと対立する。十月革命を指導し、ソヴィエト国家を築いた。",
+  works:"『何をなすべきか』『国家と革命』『帝国主義論』『左翼小児病』" },
+
+{ k:"TR", f:3, name:"レフ・トロツキー", orig:"Leon Trotsky", yr:"1879–1940　ロシア → 亡命 → メキシコ",
+  one:"世界革命を掲げ、官僚化したソ連を内側から批判し続けた。",
+  bio:"遅れた国でも段階を飛ばして社会主義へ進めると論じ、一国社会主義を否定した。ソ連を「変質した労働者国家」と規定し、スターリン体制と最後まで闘って亡命先で暗殺された。",
+  works:"『永続革命論』『裏切られた革命』『ロシア革命史』" },
+
+{ k:"ST", f:3, name:"ヨシフ・スターリン", orig:"Joseph Stalin", yr:"1878–1953　ジョージア → ロシア",
+  one:"一国社会主義と党国家のもとで、計画による急速な工業化を進めた。",
+  bio:"一国だけでも社会主義を建設できるとし、党と国家を一体化させて計画経済と工業化を推し進めた。その過程で大規模な粛清と飢饉が起きた。「スターリン主義」は本人の自称ではなく、この統治モデルを指す分析語・批判語である。",
+  works:"『レーニン主義の基礎』『弁証法的唯物論と史的唯物論』" },
+
+{ k:"MZ", f:4, name:"毛沢東", orig:"Mao Zedong", yr:"1893–1976　中国",
+  one:"農村に根拠地を築き、長期人民戦争と大衆路線を定式化した。",
+  bio:"農民を革命の主力と見なし、都市ではなく農村から包囲する戦略を立てた。「大衆の中から、大衆の中へ」。革命後も階級闘争は続くという考えから文化大革命を発動し、大きな犠牲を生んだ。",
+  works:"『実践論』『矛盾論』『持久戦論』『新民主主義論』" },
+
+{ k:"CG", f:4, name:"チェ・ゲバラ", orig:"Ernesto “Che” Guevara", yr:"1928–1967　アルゼンチン → キューバ → ボリビア",
+  one:"武装した少数の行動が革命の条件を作ると考え、新しい人間を求めた。",
+  bio:"条件が整うのを待たず、小規模なゲリラの拠点（フォコ）が条件そのものを生み出すと考えた。物質的な刺激より道徳的な動機を重んじ、利害ではなく献身で動く「新しい人間」を社会主義の要件とした。ボリビアで処刑された。",
+  works:"『ゲリラ戦争』『キューバにおける社会主義と人間』『モーターサイクル・ダイアリーズ』" },
+
+{ k:"GR", f:5, name:"アントニオ・グラムシ", orig:"Antonio Gramsci", yr:"1891–1937　イタリア",
+  one:"支配は暴力だけでなく同意によって成り立つと見て、文化の陣地戦を説いた。",
+  bio:"経済決定論を退け、支配層が学校・教会・メディアを通じて「常識」を作り出すことをヘゲモニーと呼んだ。だから闘争は、まず文化と知の陣地を取ることから始まる。トリノの工場評議会運動を担い、ファシスト政権下の獄中で書き続けた。",
+  works:"『獄中ノート』『新秩序』『南部問題について』" },
+
+{ k:"FA", f:5, name:"フランツ・ファノン", orig:"Frantz Fanon", yr:"1925–1961　マルティニーク → アルジェリア",
+  one:"植民地支配が人間の内面に刻む傷を分析し、被植民者の側から解放を語った。",
+  bio:"精神科医として、植民地主義が被支配者の心に生む劣等化を記述した。欧州の労働者階級ではなく、植民地の農民と都市周縁の人々に解放の主体を見た。暴力を、奪われた人間性を取り戻す契機として論じた点で議論を呼び続けている。",
+  works:"『地に呪われたる者』『黒い皮膚・白い仮面』『アルジェリア革命第五年』" },
+
+{ k:"AD", f:5, name:"アンジェラ・デイヴィス", orig:"Angela Davis", yr:"1944–　アメリカ",
+  one:"人種・階級・ジェンダーの交差と、監獄の廃止を論じてきた。",
+  bio:"黒人解放運動と共産党の双方に身を置き、人種差別を資本主義の副産物ではなく構成要素として分析した。刑務所を社会問題の解決策ではなく再生産の装置と見なし、その廃止を主張する。フランクフルト学派のマルクーゼに学んだ。",
+  works:"『女性・人種・階級』『監獄ビジネス』『アボリション・デモクラシー』" },
+
+{ k:"SH", f:6, name:"アリー・シャリーアティー", orig:"Ali Shariati", yr:"1933–1977　イラン",
+  one:"シーア派の信仰を抑圧への抵抗として読み直し、宗教と革命を結んだ。",
+  bio:"パリでファノンやサルトルに接し、帰国後、信仰を体制の追認から抵抗の言語へ引き戻そうとした。抑圧者の宗教と被抑圧者の宗教を区別し、カルバラーの殉教を歴史的な不正への抗議として読んだ。イラン革命の思想的な源流の一つ。",
+  works:"『宗教対宗教』『ファーティマはファーティマである』『赤いシーア派と黒いシーア派』" }
+];
+const FAMC = { 1:"var(--f1)", 2:"var(--f2)", 3:"var(--f3)", 4:"var(--f4)", 5:"var(--f5)", 6:"var(--f6)" };
+const KEYS = PEOPLE.map(p => p.k);
+const PP = {}; PEOPLE.forEach(p => PP[p.k] = p);
+
+/* ═══ 30の問いと、12人の推定回答（1〜5） ═══ */
+const SECTIONS = ["出発点と主体","変え方","組織と大衆","国家・世界・信仰","人間・差別・自然"];
+/*                                                                       MX RL BS LN TR ST MZ CG GR FA AD SH */
+const ITEMS = [
+{s:0,id:"q01",t:"社会を分析するときは、まず経済のしくみから出発すべきだ。",           a:[5,5,4,4,4,5,3,3,1,3,3,2]},
+{s:0,id:"q02",t:"社会を変える中心になるのは、工場や職場で働く労働者だ。",             a:[5,5,5,4,5,4,2,2,5,1,2,2]},
+{s:0,id:"q03",t:"農民や、都市の外に置かれてきた人たちこそ大きな力になる。",           a:[2,2,1,3,2,2,5,5,4,5,3,4]},
+{s:0,id:"q26",t:"いまの経済のしくみは、放っておいてもいずれ自分の矛盾で行き詰まる。", a:[4,5,1,3,3,3,2,2,1,2,2,2]},
+{s:0,id:"q16",t:"豊かな国の繁栄は、植民地支配と収奪の上に成り立ってきた。",           a:[3,4,1,4,3,3,4,5,3,5,5,5]},
+{s:0,id:"q17",t:"民族の独立を求める闘いは、働く人の闘いと切り離せない。",             a:[4,1,2,5,4,4,5,5,4,5,5,5]},
+
+{s:1,id:"q04",t:"選挙で多数を取り、議会を通じて社会を変えていける。",                 a:[2,2,5,1,1,1,1,1,2,1,2,1]},
+{s:1,id:"q05",t:"いますぐの賃上げや社会保障の前進こそ、いちばん確かな成果だ。",       a:[2,2,5,2,2,2,2,1,3,1,3,2]},
+{s:1,id:"q15",t:"暴力をともなう変革は、けっきょく大きな代償を払うことになる。",       a:[2,2,5,1,1,1,1,1,3,1,3,2]},
+{s:1,id:"q13",t:"武装した少数の行動が、革命の条件そのものを作り出せる。",             a:[1,1,1,2,2,2,2,5,1,4,2,3]},
+{s:1,id:"q14",t:"農村に足場を築き、何十年もかけて力を蓄えるべきだ。",                 a:[1,1,1,2,1,2,5,3,2,3,2,2]},
+{s:1,id:"q28",t:"発展の遅れた国でも、段階を飛ばして一気に新しい社会へ進める。",       a:[2,3,1,4,5,2,4,5,3,4,3,4]},
+
+{s:2,id:"q06",t:"規律のある前衛党がなければ、革命は成功しない。",                     a:[2,3,1,5,5,5,5,3,4,2,2,2]},
+{s:2,id:"q07",t:"大衆は指導される前に自分で動きだす。その自発性を信頼すべきだ。",     a:[3,5,3,2,3,1,4,3,3,4,5,4]},
+{s:2,id:"q12",t:"組織の中で意見が分かれるのは健全で、反対意見を封じてはいけない。",   a:[4,5,5,2,4,1,2,3,4,3,5,4]},
+{s:2,id:"q27",t:"職場や地域のことは、そこにいる人たちの評議会で決めるべきだ。",       a:[4,5,2,3,3,1,3,2,5,3,4,3]},
+{s:2,id:"q29",t:"外に敵がいる以上、内部の分裂はまず抑えるべきだ。",                   a:[2,1,2,4,2,5,4,3,3,3,2,3]},
+{s:2,id:"q20",t:"人々が動かないのは、「これが当たり前」と思わされているからだ。",     a:[3,3,3,2,2,1,4,4,5,4,4,5]},
+
+{s:3,id:"q08",t:"社会が大きく変わったあとも、しばらくは強い国家の力が必要だ。",       a:[3,2,1,5,4,5,5,4,4,4,2,3]},
+{s:3,id:"q09",t:"まず自分の国で新しい社会を作り、守り抜くことが最優先だ。",           a:[1,1,3,2,1,5,4,1,3,3,2,3]},
+{s:3,id:"q10",t:"革命は世界に広がらなければ、けっきょく守りきれない。",               a:[5,5,2,4,5,1,2,5,3,3,4,4]},
+{s:3,id:"q11",t:"社会主義を名乗った国が役人の支配になったなら、はっきり批判すべきだ。",a:[4,5,4,3,5,1,4,4,4,4,4,5]},
+{s:3,id:"q24",t:"宗教はけっきょく、現実の苦しみから目をそらさせるものだ。",           a:[4,4,3,5,5,5,5,4,3,3,2,1]},
+{s:3,id:"q23",t:"信仰は、闘いを妨げるどころか、その支えになりうる。",                 a:[1,1,2,1,1,1,1,2,2,3,3,5]},
+
+{s:4,id:"q18",t:"人種による差別は、経済のしくみと切り離せないほど深く結びついている。",a:[2,2,2,3,2,2,3,4,2,5,5,4]},
+{s:4,id:"q19",t:"家事・育児・介護といった賃金の出ない働きが、社会を支えている。",     a:[3,3,2,3,3,2,3,2,2,2,5,3]},
+{s:4,id:"q21",t:"まず文化や教育の場で主導権を取ることが先だ。",                       a:[2,2,3,2,3,2,4,3,5,3,4,5]},
+{s:4,id:"q22",t:"新しい社会は、損得でなく他人のために尽くす人間が育たなければ作れない。",a:[2,3,2,2,2,2,5,5,4,3,3,5]},
+{s:4,id:"q25",t:"正しさの根拠は、科学や損得だけでなく、人としての良心にある。",       a:[2,3,4,1,2,1,2,4,3,4,4,5]},
+{s:4,id:"q30",t:"自然の破壊と資源の収奪は、利益を追うしくみそのものから生じる。",     a:[3,2,2,2,2,1,2,3,2,3,5,4]}
+];
+
+const OPTS = [
+  { v:1, n:"1", l:"ちがう" }, { v:2, n:"2", l:"ややちがう" }, { v:3, n:"3", l:"どちらとも" },
+  { v:4, n:"4", l:"ややそう" }, { v:5, n:"5", l:"そう思う" }
+];
+const LAB = { 1:"ちがう", 2:"ややちがう", 3:"どちらとも", 4:"ややそう", 5:"そう思う" };
+
+/* ═══ state ═══ */
+const STORE = "marx-who-v1";
+let answers = {};
+let screen = -1;                       /* -1 説明 / 0..4 設問 / 5 結果 */
+try { const s = localStorage.getItem(STORE); if (s) answers = JSON.parse(s) || {}; } catch (e) {}
+function save(){ try { localStorage.setItem(STORE, JSON.stringify(answers)); } catch (e) {} }
+
+const app = document.getElementById("app");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+
+/* ═══ 採点 ═══
+   各人物の推定回答ベクトルと、あなたの回答ベクトルとの相関を取る。
+   相関 +1（同じ形）を100点、0を50点、−1（正反対）を0点に写す。
+   平均の高さではなく「何を強く肯定し、何を否定するか」の形を比べるので、
+   全体に強く答える人／控えめに答える人の差では順位が動かない。 */
+const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+function corr(a, b){
+  const ma = mean(a), mb = mean(b);
+  let n = 0, da = 0, db = 0;
+  for (let i = 0; i < a.length; i++){ n += (a[i]-ma)*(b[i]-mb); da += (a[i]-ma)**2; db += (b[i]-mb)**2; }
+  return (da && db) ? n / Math.sqrt(da * db) : 0;
+}
+function compute(){
+  const u = ITEMS.map(i => answers[i.id] || 3);
+  const sd = Math.sqrt(u.reduce((s, x) => s + (x - mean(u))**2, 0) / u.length);
+  const ranked = PEOPLE.map((p, idx) => {
+    const v = ITEMS.map(i => i.a[idx]);
+    const diffs = ITEMS.map((i, j) => ({ it:i, u:u[j], t:v[j], d:Math.abs(u[j]-v[j]) }));
+    return { p, v, diffs, score: Math.round((corr(u, v) + 1) / 2 * 100),
+             same: diffs.filter(x => x.d === 0).length,
+             close: diffs.filter(x => x.d <= 1).length };
+  }).sort((a, b) => b.score - a.score);
+  return { u, sd, ranked };
+}
+
+/* 抜き書き：一致は「両方はっきり答えていて、かつ近い」ものを優先 */
+const pickAgree = d => d.filter(x => x.d <= 1)
+  .sort((a, b) => ((4-b.d)*2 + Math.abs(b.u-3) + Math.abs(b.t-3)) - ((4-a.d)*2 + Math.abs(a.u-3) + Math.abs(a.t-3)))
+  .slice(0, 3);
+const pickSplit = d => d.filter(x => x.d >= 2).sort((a, b) => b.d - a.d).slice(0, 3);
+
+/* ═══ 画面 ═══ */
+function render(){
+  if (screen === -1) return intro();
+  if (screen === 5)  return result();
+  return section(screen);
+}
+function jump(){ window.scrollTo(0, 0); }
+
+document.getElementById("roster").innerHTML =
+  PEOPLE.map(p => `<span>${esc(p.name.replace(/^.*・/, ""))}</span>`).join("");
+
+function intro(){
+  const done = ITEMS.filter(i => answers[i.id]).length;
+  app.innerHTML = `
+  <div class="stack g36">
+    <div class="stack g16">
+      <p class="lbl">この12人</p>
+      <div>${PEOPLE.map(p => `<div class="idxrow" style="--fam:${FAMC[p.f]}">
+        <span class="dot"></span>
+        <span class="nm">${esc(p.name)}</span>
+        <span class="yr">${esc(p.yr.split("　")[0])}</span>
+        <p class="one">${esc(p.one)}</p>
+      </div>`).join("")}</div>
+    </div>
+    <hr class="rule">
+    <div class="stack g16">
+      <p class="lbl">どう採点するか</p>
+      <div class="stack g12 small">
+        <p>30問すべてに5段階で答える。12人それぞれについて「この人ならこう答えるだろう」という推定値が入っていて、あなたの答えの<b>形</b>とどれだけ似ているかを比べる。</p>
+        <p>比べるのは平均の高さではなく、<b>何を強く肯定し、何を否定するか</b>のパターン。だから、全体に強く答える人と控えめに答える人のあいだで順位が動くことはない。100が完全に同じ形、50が無関係、0が正反対を意味する。</p>
+        <p>結果には<b>近い3人</b>と<b>遠い3人</b>が出る。それぞれについて、どの問いで一致し、どの問いで割れたかも表示される。</p>
+      </div>
+    </div>
+    <div class="warnbox">
+      <b>推定であることについて</b><br>
+      12人の回答は、主要な著作と実践から推定したものであり、本人が実際にこう答えたわけではない。生きた時代も文脈も違う人物に同じ設問を当てているので、これは思想を測る物差しではなく、自分の立場を考えるための道具として使ってほしい。
+    </div>
+    <div class="nav">
+      <button class="btn" id="go">${done ? "続きから始める" : "診断を始める"}</button>
+      ${done ? `<button class="btn ghost" id="reset">最初からやり直す</button><span class="hint">${done} / ${ITEMS.length} 問 回答済み</span>`
+             : `<span class="hint">所要 約4分</span>`}
+    </div>
+  </div>`;
+  document.getElementById("go").onclick = () => {
+    const first = SECTIONS.findIndex((_, si) => ITEMS.some(i => i.s === si && !answers[i.id]));
+    screen = first === -1 ? 5 : first; render(); jump();
+  };
+  const rs = document.getElementById("reset");
+  if (rs) rs.onclick = () => { answers = {}; save(); screen = 0; render(); jump(); };
+}
+
+function section(si){
+  const list = ITEMS.filter(i => i.s === si);
+  const done = ITEMS.filter(i => answers[i.id]).length;
+  app.innerHTML = `
+  <div class="prog">
+    <div class="top"><span class="sec">${esc(SECTIONS[si])}</span>
+      <span class="cnt">${String(done).padStart(2,"0")} / ${ITEMS.length}</span></div>
+    <div class="ptrack"><div class="pfill" style="width:${done / ITEMS.length * 100}%"></div></div>
+  </div>
+  <div>${list.map(qHTML).join("")}</div>
+  <div class="nav">
+    <div class="left"><button class="btn ghost" id="prev">← ${si > 0 ? "戻る" : "説明へ"}</button></div>
+    <span class="hint" id="remain"></span>
+    <button class="btn" id="next">${si === SECTIONS.length - 1 ? "結果を見る" : "次へ →"}</button>
+  </div>`;
+  app.querySelectorAll(".opt").forEach(b => { b.onclick = () => pick(b.dataset.q, +b.dataset.v); });
+  document.getElementById("prev").onclick = () => { screen = si - 1; render(); jump(); };
+  document.getElementById("next").onclick = () => { screen = si + 1; render(); jump(); };
+  syncNav(si);
+}
+
+function qHTML(it){
+  const cur = answers[it.id];
+  const n = ITEMS.indexOf(it) + 1;
+  return `<div class="q${cur ? " done" : ""}" id="q-${it.id}">
+    <div class="qn">${String(n).padStart(2,"0")}</div>
+    <p class="qt">${esc(it.t)}</p>
+    <div class="scale" role="radiogroup" aria-label="${esc(it.t)}">
+      ${OPTS.map(o => `<button class="opt" type="button" role="radio" data-q="${it.id}" data-v="${o.v}"
+        aria-checked="${cur === o.v}"><b>${o.n}</b><span>${o.l}</span></button>`).join("")}
+    </div></div>`;
+}
+
+function pick(id, v){
+  answers[id] = v; save();
+  const box = document.getElementById("q-" + id);
+  box.classList.add("done");
+  box.querySelectorAll(".opt").forEach(b => b.setAttribute("aria-checked", String(+b.dataset.v === v)));
+  const si = ITEMS.find(i => i.id === id).s;
+  const done = ITEMS.filter(i => answers[i.id]).length;
+  document.querySelector(".pfill").style.width = (done / ITEMS.length * 100) + "%";
+  document.querySelector(".cnt").textContent = String(done).padStart(2,"0") + " / " + ITEMS.length;
+  syncNav(si);
+  const nx = ITEMS.filter(i => i.s === si && !answers[i.id])[0];
+  if (nx) document.getElementById("q-" + nx.id).scrollIntoView({ behavior:"smooth", block:"center" });
+}
+
+function syncNav(si){
+  const left = ITEMS.filter(i => i.s === si && !answers[i.id]).length;
+  const nx = document.getElementById("next"), rm = document.getElementById("remain");
+  if (!nx) return;
+  nx.disabled = left > 0;
+  rm.textContent = left > 0 ? `残り ${left} 問` : "";
+}
+
+/* ═══ 結果 ═══ */
+function result(){
+  const R = compute();
+
+  if (R.sd < 0.35){
+    app.innerHTML = `<div class="stack g28">
+      <div class="warnbox"><b>比べられませんでした</b><br>
+      回答がほとんど同じ値にそろっているため、あなたの答えの「形」が取り出せない。
+      この診断は強弱のパターンを比べるしくみなので、賛成できるものと反対のものに、
+      もう少しはっきり差をつけて答え直してほしい。</div>
+      <div class="nav"><button class="btn" id="back2">回答をやり直す</button></div></div>`;
+    document.getElementById("back2").onclick = () => { screen = 0; render(); jump(); };
+    return;
+  }
+
+  const near = R.ranked.slice(0, 3);
+  const far  = R.ranked.slice(-3).reverse();       /* 最も遠い順 */
+  const farKeys = far.map(x => x.p.k);
+
+  const rows = R.ranked.map((x, i) => `
+    <div class="rank${i > 2 ? " q3" : ""}${farKeys.includes(x.p.k) ? " lo" : ""}" style="--fam:${FAMC[x.p.f]}">
+      <span class="r">${i + 1}</span>
+      <span class="nm">${esc(x.p.name)}</span>
+      <span class="bar"><i style="--w:${x.score}%;--d:${(i * .045).toFixed(2)}s"></i></span>
+      <span class="pc">${x.score}<i>%</i></span>
+    </div>`).join("");
+
+  const share = ["【思想家診断】あなたは誰の考え方に近いか",
+    "近い3人：", ...near.map((x, i) => `　${i + 1}. ${x.p.name} ${x.score}%`),
+    "遠い3人：", ...far.map((x, i) => `　${i + 1}. ${x.p.name} ${x.score}%`),
+    "── マルクス主義の思想家・革命家12人／全30問"].join("\n");
+
+  app.innerHTML = `
+  <div class="stack g36">
+
+    <div class="stack g8" style="border-top:4px solid ${FAMC[near[0].p.f]};padding-top:22px">
+      <p class="lbl">診断結果</p>
+      <p style="font-family:var(--f-disp);font-size:clamp(1.5rem,6.6vw,2.4rem);line-height:1.3;
+        letter-spacing:.03em;margin:6px 0 0">いちばん近いのは<br>
+        <span style="color:${FAMC[near[0].p.f]}">${esc(near[0].p.name)}</span></p>
+      <p class="small">一致度 ${near[0].score}％。30問中${near[0].same}問で答えがぴたりと一致した（1段階以内のずれまで含めれば${near[0].close}問）。
+        最も遠いのは${esc(far[0].p.name)}（${far[0].score}％）。</p>
+    </div>
+
+    <div class="stack g12">
+      <p class="lbl">12人との一致度</p>
+      <div>${rows}</div>
+      <p class="small" style="margin-top:4px">100＝考え方の形が完全に同じ、50＝関係なし、0＝正反対。</p>
+    </div>
+
+    <div class="stack g20">
+      <p class="lbl" style="color:var(--near)">近い3人</p>
+      ${near.map((x, i) => dossier(x, i + 1, false)).join("")}
+    </div>
+
+    <div class="stack g20">
+      <p class="lbl" style="color:var(--far)">遠い3人 ── 考え方が最も割れる相手</p>
+      <p class="small" style="margin:0">ここに並ぶのは「間違っている人」ではなく、あなたと前提が最も食い違う相手である。
+        自分の立場の輪郭は、近い人よりもこちらのほうがはっきり見えることが多い。</p>
+      ${far.map((x, i) => dossier(x, i + 1, true)).join("")}
+    </div>
+
+    <div class="stack g12">
+      <p class="lbl">読むときの注意</p>
+      <div class="caveats"><ul>
+        <li>12人の回答は主要な著作と実践からの推定であり、本人が実際にそう答えたわけではない。異なる時代・地域・文脈の人物に同じ設問を当てている以上、単純化はまぬがれない。</li>
+        <li>一致度が高いことは、その人物の実践や結果まで引き受けることを意味しない。とくにスターリンの得点は、統治と組織のモデルが近いという意味であって、その帰結の是認ではない。</li>
+        <li>同じ人物でも、時期によって立場は変わる。ここで採ったのは、それぞれが最もよく知られている時期の立場である。</li>
+        <li>一致度の高さは正しさの証明ではない。誰の考えに近いかを知ることは、自分がどこに立っているかを見るための入口にすぎない。</li>
+      </ul></div>
+    </div>
+
+    <div class="share stack g8">
+      <p class="lbl">共有用テキスト</p>
+      <pre id="sharetext">${esc(share)}</pre>
+      <div class="nav" style="border:0;padding:0">
+        <button class="btn ghost" id="copy">コピー<span class="toast" id="toast"></span></button>
+        <button class="btn ghost" id="back">回答を見直す</button>
+        <button class="btn" id="again">最初からやり直す</button>
+      </div>
+    </div>
+
+    <p class="foot">マルクス主義の思想家・革命家 12人／全30問<br>
+    立場の推定は各人物の主要著作および実践にもとづく</p>
+  </div>`;
+
+  document.getElementById("copy").onclick = () => {
+    const t = document.getElementById("toast");
+    const txt = document.getElementById("sharetext").textContent;
+    const ok = () => { t.textContent = "コピーしました"; setTimeout(() => t.textContent = "", 2200); };
+    const ng = () => { t.textContent = "コピーできません。長押しで選択してください"; setTimeout(() => t.textContent = "", 3400); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, ng);
+    else ng();
+  };
+  document.getElementById("back").onclick = () => { screen = 0; render(); jump(); };
+  document.getElementById("again").onclick = () => { answers = {}; save(); screen = -1; render(); jump(); };
+}
+
+function dossier(x, rank, isFar){
+  const ag = pickAgree(x.diffs), sp = pickSplit(x.diffs);
+  const cite = (list, cls, head) => list.length ? `
+    <div class="stack g8">
+      <p class="hd ${cls}">${head}</p>
+      <div class="cite">${list.map(d => `<div>
+        <q>${esc(d.it.t)}</q>
+        <div class="ans"><span>あなた <b>${LAB[d.u]}</b></span><span>${esc(x.p.name.replace(/^.*・/, ""))} <b>${LAB[d.t]}</b></span></div>
+      </div>`).join("")}</div>
+    </div>` : "";
+
+  return `<div class="dos${isFar ? " far" : ""}" style="--fam:${FAMC[x.p.f]}">
+    <div class="dh">
+      <span class="plate">${isFar ? "遠い" : "近い"} ${rank}</span>
+      <p class="nm">${esc(x.p.name)}</p>
+      <p class="yr">${esc(x.p.orig)}　${esc(x.p.yr)}</p>
+      <p class="pcbig">${x.score}<i>％ 一致</i></p>
+      <p class="one">${esc(x.p.one)}</p>
+    </div>
+    <div class="db">
+      <div class="stack g8">
+        <div class="strip">${x.diffs.map(d => `<i data-d="${d.d}" title="${esc(d.it.t)}"></i>`).join("")}</div>
+        <div class="striplg"><span class="key"><i class="k0"></i>同じ答え<i class="k1"></i>近い<i class="k4"></i>割れた</span><span>同じ答え ${x.same}／30　近い答え ${x.close}／30</span></div>
+      </div>
+      ${isFar ? cite(sp, "f", "とくに割れた問い") + cite(ag, "n", "それでも一致した問い")
+              : cite(ag, "n", "とくに一致した問い") + cite(sp, "f", "割れた問い")}
+      <p>${esc(x.p.bio)}</p>
+      <p class="works">主著：${esc(x.p.works)}</p>
+    </div>
+  </div>`;
+}
+
+document.addEventListener("keydown", e => {
+  if (screen < 0 || screen > 4) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const n = +e.key;
+  if (!(n >= 1 && n <= 5)) return;
+  const un = ITEMS.filter(i => i.s === screen && !answers[i.id])[0];
+  if (un) { e.preventDefault(); pick(un.id, n); }
+});
+
+render();
+</script>
