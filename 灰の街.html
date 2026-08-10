@@ -1,0 +1,761 @@
+<title>灰の街 ── 選択でわかる、あなたに近い革命家</title>
+<style>
+/* ══ 単一世界のゲーム画面として、明暗を切り替えず色を全部自分で塗る ══ */
+:root{
+  --bg:#0E111A; --bg2:#070910;
+  --win:rgba(20,26,42,.92); --win2:rgba(12,16,28,.94);
+  --edge:#E6E4DA; --edge2:rgba(230,228,218,.32);
+  --txt:#F3F1E9; --txt2:#A6AEC6; --txt3:#6E7796;
+  --red:#EA4230; --amber:#F5B733; --cyan:#54D2E2; --green:#43C98A;
+  --p1:#5A93F0; --p2:#33C48C; --p3:#FF5F4C; --p4:#FF9B3D; --p5:#35BDD2; --p6:#AC8CF0;
+  --g:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",YuGothic,"Noto Sans JP",Meiryo,system-ui,sans-serif;
+  --m:"Hiragino Mincho ProN","Yu Mincho",YuMincho,"Noto Serif JP",serif;
+  --mo:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:var(--g);font-size:17px;line-height:1.9;
+  -webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;min-height:100vh}
+#ash{position:fixed;inset:0;z-index:0;pointer-events:none}
+.stage{position:relative;z-index:1;max-width:620px;margin:0 auto;padding:0 16px 60px;min-height:100vh;
+  display:flex;flex-direction:column;justify-content:center}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+p{margin:0}
+.mono{font-family:var(--mo);font-variant-numeric:tabular-nums}
+
+/* ── タイトル ── */
+.title{text-align:center;padding:40px 0}
+.title .sub{font-family:var(--mo);font-size:.68rem;letter-spacing:.3em;color:var(--txt3);margin-bottom:20px}
+.title h1{font-family:var(--m);font-size:clamp(3rem,17vw,5.5rem);line-height:1;letter-spacing:.08em;
+  margin:0;color:var(--txt);text-shadow:0 0 40px rgba(234,66,48,.35)}
+.title .en{font-family:var(--mo);font-size:.7rem;letter-spacing:.34em;color:var(--red);margin-top:14px}
+.title .tag{font-size:.95rem;line-height:2;color:var(--txt2);margin:26px auto 0;max-width:22em}
+
+/* ── HUD ── */
+.hud{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 72%,transparent);
+  padding:10px 0 14px;margin-bottom:6px}
+.hudtop{display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+  font-family:var(--mo);font-size:.66rem;letter-spacing:.12em;color:var(--txt3);margin-bottom:8px}
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.stat{text-align:center}
+.stat b{display:block;font-family:var(--m);font-size:.86rem;font-weight:400;color:var(--sc);line-height:1.2}
+.stat .bar{height:4px;background:rgba(255,255,255,.10);border-radius:2px;margin-top:5px;overflow:hidden}
+.stat .bar i{display:block;height:100%;width:0;background:var(--sc);border-radius:2px;transition:width .45s cubic-bezier(.2,.7,.3,1)}
+.stat u{display:block;text-decoration:none;font-family:var(--mo);font-size:.6rem;color:var(--txt3);margin-top:3px}
+.stat.up b{animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.4)}100%{transform:scale(1)}}
+
+/* ── 章扉 ── */
+.chap{text-align:center;padding:70px 0;animation:fade .6s ease}
+.chap .n{font-family:var(--mo);font-size:.72rem;letter-spacing:.34em;color:var(--red);margin-bottom:16px}
+.chap h2{font-family:var(--m);font-size:clamp(1.9rem,9vw,2.9rem);letter-spacing:.1em;margin:0;line-height:1.4}
+.chap .line{width:52px;height:2px;background:var(--edge2);margin:26px auto 0}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ── メッセージウィンドウ ── */
+.win{border:2px solid var(--edge);border-radius:5px;background:var(--win);
+  box-shadow:0 0 0 1px rgba(0,0,0,.6),0 14px 44px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.06);
+  padding:20px 20px 22px;position:relative}
+.win .who{font-family:var(--mo);font-size:.64rem;letter-spacing:.2em;color:var(--amber);margin-bottom:10px}
+.win .body{font-size:1.02rem;line-height:2.05;min-height:6.2em;white-space:pre-wrap;word-break:normal;
+  overflow-wrap:anywhere}
+.caret{display:inline-block;width:.6em;color:var(--amber);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.tapnote{position:absolute;right:16px;bottom:8px;font-family:var(--mo);font-size:.6rem;
+  letter-spacing:.12em;color:var(--txt3);animation:blink2 1.4s ease infinite}
+@keyframes blink2{50%{opacity:.25}}
+
+/* ── 選択肢 ── */
+.choices{display:flex;flex-direction:column;gap:9px;margin-top:14px;animation:fade .35s ease}
+.ch{display:grid;grid-template-columns:1.5em minmax(0,1fr);gap:10px;align-items:start;width:100%;
+  text-align:left;font-family:var(--g);font-size:.97rem;line-height:1.8;color:var(--txt);
+  background:var(--win2);border:1px solid var(--edge2);border-radius:4px;padding:13px 14px;
+  cursor:pointer;transition:border-color .12s,background .12s,transform .06s}
+.ch .cur{font-family:var(--mo);color:var(--txt3);font-size:.9rem;line-height:1.85;transition:color .12s}
+.ch:hover,.ch:focus-visible{border-color:var(--amber);background:rgba(245,183,51,.10)}
+.ch:hover .cur,.ch:focus-visible .cur{color:var(--amber)}
+.ch:active{transform:translateY(1px)}
+.ch.picked{border-color:var(--amber);background:rgba(245,183,51,.16)}
+
+/* ── 獲得表示 ── */
+.gain{display:flex;gap:8px;justify-content:center;margin-top:14px;font-family:var(--mo);
+  font-size:.78rem;letter-spacing:.06em;animation:rise .5s ease}
+.gain span{color:var(--gc)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ── ボタン ── */
+.btn{font-family:var(--g);font-size:1rem;font-weight:700;letter-spacing:.1em;padding:15px 34px;
+  border:2px solid var(--edge);border-radius:4px;background:var(--red);color:#fff;cursor:pointer;
+  transition:filter .15s,transform .06s}
+.btn:hover{filter:brightness(1.12)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--txt2);border-color:var(--edge2)}
+.btn.ghost:hover{color:var(--txt);border-color:var(--txt3);filter:none}
+.btnrow{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+
+/* ── 結果 ── */
+.clear{text-align:center;padding:26px 0 6px;animation:fade .6s ease}
+.clear .k{font-family:var(--mo);font-size:.72rem;letter-spacing:.34em;color:var(--amber)}
+.clear h2{font-family:var(--m);font-size:clamp(1.6rem,7vw,2.4rem);letter-spacing:.08em;margin:12px 0 0;line-height:1.45}
+.rank1{border:2px solid var(--pc);border-radius:5px;background:var(--win);overflow:hidden;
+  box-shadow:0 0 34px -8px var(--pc);animation:fade .6s ease}
+.rank1 .top{background:var(--pc);color:#0B0D14;padding:9px 18px;font-family:var(--mo);
+  font-size:.66rem;letter-spacing:.24em;font-weight:700}
+.rank1 .in{padding:22px 20px;display:flex;flex-direction:column;gap:14px}
+.rank1 .nm{font-family:var(--m);font-size:clamp(1.7rem,8vw,2.5rem);line-height:1.3;letter-spacing:.04em;margin:0;color:var(--pc)}
+.rank1 .yr{font-family:var(--mo);font-size:.68rem;letter-spacing:.06em;color:var(--txt3);margin:0}
+.rank1 .pc{font-family:var(--mo);font-size:2.4rem;font-weight:700;line-height:1;color:var(--pc);margin:0}
+.rank1 .pc i{font-style:normal;font-size:.34em;font-weight:400;color:var(--txt3);margin-left:5px;letter-spacing:.1em}
+.rank1 .bio{font-size:.95rem;line-height:2;margin:0;color:var(--txt)}
+
+.mini{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:3px 14px;align-items:baseline;
+  border:1px solid var(--edge2);border-left:4px solid var(--pc);border-radius:4px;
+  background:var(--win2);padding:14px 16px}
+.mini .nm{font-family:var(--m);font-size:1.14rem;letter-spacing:.02em}
+.mini .pc{font-family:var(--mo);font-size:1.1rem;font-weight:700;color:var(--pc);font-variant-numeric:tabular-nums}
+.mini .bio{grid-column:1/-1;font-size:.86rem;line-height:1.85;color:var(--txt2);margin:4px 0 0}
+.mini .tagk{font-family:var(--mo);font-size:.6rem;letter-spacing:.16em;color:var(--txt3);grid-column:1/-1}
+
+.rival{border:1px dashed var(--txt3);border-radius:5px;background:transparent;padding:20px}
+.rival .nm{font-family:var(--m);font-size:1.5rem;letter-spacing:.03em;margin:6px 0 0;color:var(--txt)}
+.rival .pc{font-family:var(--mo);font-size:1.5rem;font-weight:700;color:var(--txt2);margin:8px 0 0}
+.rival .pc i{font-style:normal;font-size:.42em;font-weight:400;color:var(--txt3);margin-left:4px}
+
+.sect{font-family:var(--mo);font-size:.66rem;letter-spacing:.24em;color:var(--txt3);
+  display:flex;align-items:center;gap:12px}
+.sect::after{content:"";flex:1;height:1px;background:var(--edge2)}
+.stack{display:flex;flex-direction:column}
+.g10{gap:10px}.g14{gap:14px}.g20{gap:20px}.g28{gap:28px}.g40{gap:40px}
+.small{font-size:.86rem;line-height:1.95;color:var(--txt2)}
+
+.badge{text-align:center;border:2px solid var(--amber);border-radius:5px;padding:20px;background:rgba(245,183,51,.07)}
+.badge .k{font-family:var(--mo);font-size:.64rem;letter-spacing:.24em;color:var(--amber)}
+.badge .t{font-family:var(--m);font-size:clamp(1.5rem,7vw,2.1rem);letter-spacing:.1em;margin:10px 0 0}
+.badge .d{font-size:.85rem;color:var(--txt2);margin:8px 0 0;line-height:1.8}
+
+.echo{border-left:3px solid var(--pc);padding:12px 0 12px 16px}
+.echo q{display:block;font-size:.9rem;line-height:1.85;color:var(--txt)}
+.echo .w{font-family:var(--mo);font-size:.66rem;letter-spacing:.06em;color:var(--txt3);margin-top:7px}
+
+.tbl{display:flex;flex-direction:column}
+.tbl div{display:grid;grid-template-columns:1.6em minmax(0,1fr) 4.5em auto;gap:0 10px;align-items:center;
+  padding:9px 0;border-top:1px solid rgba(255,255,255,.07);font-size:.9rem}
+.tbl div:first-child{border-top:0}
+.tbl .r{font-family:var(--mo);font-size:.66rem;color:var(--txt3)}
+.tbl .nm{font-family:var(--m);letter-spacing:.02em}
+.tbl .bb{height:6px;background:rgba(255,255,255,.09);border-radius:3px;overflow:hidden}
+.tbl .bb i{display:block;height:100%;width:0;background:var(--pc);border-radius:3px;
+  animation:grow .7s cubic-bezier(.2,.7,.3,1) forwards;animation-delay:var(--d,0s)}
+@keyframes grow{to{width:var(--w)}}
+.tbl .pc{font-family:var(--mo);font-size:.86rem;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+
+.share{border:1px solid var(--edge2);border-radius:4px;padding:18px;background:var(--win2)}
+.share pre{font-family:var(--mo);font-size:.75rem;line-height:2;margin:0 0 14px;white-space:pre-wrap;
+  word-break:break-word;color:var(--txt2)}
+.toast{font-family:var(--mo);font-size:.68rem;color:var(--amber);margin-left:10px}
+.note{font-size:.82rem;line-height:1.95;color:var(--txt2)}
+.note ul{margin:0;padding-left:1.3em}
+.note li{margin-bottom:8px}
+.foot{font-family:var(--mo);font-size:.62rem;letter-spacing:.1em;color:var(--txt3);line-height:2.2;
+  border-top:1px solid var(--edge2);padding-top:16px;text-align:center}
+</style>
+
+<canvas id="ash"></canvas>
+<div class="stage" id="stage"></div>
+
+<script>
+"use strict";
+const RM = matchMedia("(prefers-reduced-motion:reduce)").matches;
+
+/* ═══════ 能力値 ═══════ */
+const ST = {
+  ri:{ n:"理", y:"見ぬく", c:"var(--p1)" },
+  wa:{ n:"和", y:"つなぐ", c:"var(--p2)" },
+  to:{ n:"統", y:"まとめる", c:"var(--p3)" },
+  yu:{ n:"勇", y:"踏みだす", c:"var(--p4)" },
+  ka:{ n:"覚", y:"気づく", c:"var(--p5)" },
+  ko:{ n:"心", y:"信じる", c:"var(--p6)" }
+};
+const SK = Object.keys(ST);
+const TITLES = {
+  "ri,wa":["制度の設計者","しくみを読み、話し合いで組み替えていく人。"],
+  "ri,to":["計画の立案者","現実を数え、順序を決めて動かす人。"],
+  "ri,yu":["冷たい炎","頭は冷えている。それでも足は前に出る。"],
+  "ri,ka":["街を読む者","誰も見ない場所に、支配のかたちを見つける人。"],
+  "ri,ko":["真理を求める者","正しさを、損得の外側でも探そうとする人。"],
+  "wa,to":["交渉の指揮者","敵とも味方とも話をつけ、隊列を保つ人。"],
+  "wa,yu":["橋をかける闘士","戦いながら、断たれた道をつなぎ直す人。"],
+  "wa,ka":["教室の変革者","声を荒げず、人の考え方そのものを変えていく人。"],
+  "wa,ko":["和解を説く者","傷つけずに変える道を、最後まで探す人。"],
+  "to,yu":["前線の指揮官","決断が早く、迷わず隊を動かす人。"],
+  "to,ka":["陣地を築く者","一夜では勝てないと知り、土台から積む人。"],
+  "to,ko":["鉄の信徒","強い意志と強い秩序、その両方を手放さない人。"],
+  "yu,ka":["目ざめさせる剣","行動そのもので、人の目を開かせる人。"],
+  "yu,ko":["身を投げる者","損得を数えず、正しさのために先頭に立つ人。"],
+  "ka,ko":["灯をともす者","暗いところで、まず人の心に火をつける人。"]
+};
+
+/* ═══════ 12人 ═══════ */
+const PEOPLE = [
+{k:"MX",c:"var(--p1)",name:"カール・マルクス",yr:"1818–1883　ドイツ",
+ one:"「なぜ働いても楽にならないのか」を、しくみから解き明かそうとした人。",
+ bio:"世の中の苦しさを、心がけや運のせいにしなかった。誰が工場や土地を持ち、誰がそこで働くのか──その関係から全部を説明しようとした。彼の考えが、このあとの世界中の運動の出発点になった。",
+ works:"『資本論』『共産党宣言』"},
+{k:"RL",c:"var(--p3)",name:"ローザ・ルクセンブルク",yr:"1871–1919　ポーランド→ドイツ",
+ one:"「命令しなくても、人は自分で立ち上がる」と信じぬいた人。",
+ bio:"少しずつ良くすればいいという考えにも、上から指揮すればいいという考えにも、どちらにも反対した。「自由とは、いつでも、考えのちがう人の自由のことだ」と書いた。革命のさなかに殺された。",
+ works:"『社会改良か革命か』『大衆ストライキ論』"},
+{k:"BS",c:"var(--p2)",name:"エドゥアルト・ベルンシュタイン",yr:"1850–1932　ドイツ",
+ one:"「一気に変えなくていい。少しずつ確実に良くしよう」と考えた人。",
+ bio:"待っていれば世の中が勝手に行き詰まる、という考えを否定した。選挙と労働組合を武器に、今日より明日を少しましにする。その積み重ねこそが本番だと主張して、大論争を起こした。",
+ works:"『社会主義の諸前提と社会民主党の任務』"},
+{k:"LN",c:"var(--p3)",name:"ウラジーミル・レーニン",yr:"1870–1924　ロシア",
+ one:"「訓練された組織がなければ勝てない」と考え、実際に勝った人。",
+ bio:"怒りだけでは何も変わらないと考え、方針と規律をもった集団を作った。戦争や大国の争いを、経済の奪い合いとして説明した。ロシア革命を指導し、新しい国家を築いた。",
+ works:"『何をなすべきか』『国家と革命』"},
+{k:"TR",c:"var(--p3)",name:"レフ・トロツキー",yr:"1879–1940　ロシア→亡命",
+ one:"「一つの国だけでは守れない。世界に広げるんだ」と言いつづけた人。",
+ bio:"遅れた国でも順番を飛ばして進めると考えた。革命のあとに役人の支配が生まれたことを厳しく批判し、追われ、亡命先で暗殺された。それでも最後まで書くのをやめなかった。",
+ works:"『永続革命論』『裏切られた革命』"},
+{k:"ST",c:"var(--p3)",name:"ヨシフ・スターリン",yr:"1878–1953　ジョージア→ロシア",
+ one:"「まず自分の国を強くする」を最優先にした人。",
+ bio:"党と国家をひとつにまとめ、計画を立てて工業を一気に伸ばした。その一方で、反対する者を大量に処刑し、飢饉で多くの人が死んだ。「スターリン主義」は本人が名乗った言葉ではなく、このやり方を指す呼び名である。",
+ works:"『レーニン主義の基礎』"},
+{k:"MZ",c:"var(--p4)",name:"毛沢東",yr:"1893–1976　中国",
+ one:"「街より村から」。時間をかけて足場を作り、国を変えた人。",
+ bio:"都市の労働者ではなく農民を主力と考え、村に拠点を築いて長く戦った。「大衆の中から、大衆の中へ」。晩年に起こした文化大革命では、多くの人が傷ついた。",
+ works:"『実践論』『矛盾論』『持久戦論』"},
+{k:"CG",c:"var(--p4)",name:"チェ・ゲバラ",yr:"1928–1967　アルゼンチン→キューバ",
+ one:"「待っていても始まらない」。少人数で山に入り、実際に起こした人。",
+ bio:"条件がそろうのを待たず、まず動くことで条件そのものを作れると考えた。給料や得より、人のために働く気持ちで動く人間こそが新しい社会をつくると信じた。ボリビアの山中で捕えられ、処刑された。",
+ works:"『ゲリラ戦争』『キューバにおける社会主義と人間』"},
+{k:"GR",c:"var(--p5)",name:"アントニオ・グラムシ",yr:"1891–1937　イタリア",
+ one:"「人は銃ではなく、『これが当たり前』で従わされる」と見ぬいた人。",
+ bio:"支配は力ずくだけでは続かない。学校や新聞が「そういうものだ」と思わせるから続く。だから本当の戦場はそこだと考えた。ファシスト政権に捕まり、牢屋の中でノートを書きつづけて死んだ。",
+ works:"『獄中ノート』"},
+{k:"FA",c:"var(--p5)",name:"フランツ・ファノン",yr:"1925–1961　マルティニーク→アルジェリア",
+ one:"差別される側の心に何が起きるかを、医者として見つめた人。",
+ bio:"植民地支配は土地を奪うだけでなく、支配された人の心に「自分は劣っている」と刻みこむ。それをはがすことこそ解放だと考えた。希望を託したのは、街の労働者ではなく、追い出され行き場を失った人たちだった。",
+ works:"『地に呪われたる者』『黒い皮膚・白い仮面』"},
+{k:"AD",c:"var(--p5)",name:"アンジェラ・デイヴィス",yr:"1944–　アメリカ",
+ one:"人種・性別・貧しさは別々の問題ではない、と示しつづける人。",
+ bio:"黒人であること、女性であること、貧しいこと──これらは重なり合って一人の人生にのしかかる。刑務所は問題を解決していない、なくすべきだと言い続けている。いまも生きて活動している。",
+ works:"『女性・人種・階級』『監獄ビジネス』"},
+{k:"SH",c:"var(--p6)",name:"アリー・シャリーアティー",yr:"1933–1977　イラン",
+ one:"信仰を「我慢しろ」ではなく「不正に立ち向かえ」と読み直した人。",
+ bio:"宗教が人をおとなしくさせる道具にされてきたことを認めたうえで、それは本当の信仰ではないと言った。抑圧する側の宗教と、抑圧される側の宗教はちがう。信じる力は、耐えるためではなく立ち上がるためにある。",
+ works:"『宗教対宗教』『赤いシーア派と黒いシーア派』"}
+];
+const PIDX = {}; PEOPLE.forEach((p, i) => PIDX[p.k] = i);
+
+/* ═══════ 章と場面 ═══════
+   a = 12人の推定回答（1〜5）。選択肢の v が、あなたの回答にあたる。 */
+const CHAPTERS = [
+ { n:"第一章", t:"煙の下で", lead:"きみは十五歳。灰の街の製鉄所で見習いとして働いている。\n空はいつも煙で灰色だ。街も、鉄も、川も、〈会社〉のものだった。" },
+ { n:"第二章", t:"はじめの声", lead:"街のあちこちで、小さな声が上がりはじめた。\nまだ、ばらばらの声だ。" },
+ { n:"第三章", t:"仲間", lead:"人が集まると、決めなければならないことが増える。\n誰が決めるのか。決まらなかったとき、どうするのか。" },
+ { n:"第四章", t:"壁の外", lead:"城壁の外にも人が生きている。畑を追われた村人。川向こうの区の人たち。\nそして、祈りの家。" },
+ { n:"第五章", t:"火の手", lead:"守備隊が増えた。会社は倉庫に鍵をかけた。\nもう、引き返せないところまで来ている。" },
+ { n:"第六章", t:"その先", lead:"会社は倒れた。\n──だが、ここからが本当にむずかしい。" }
+];
+
+const SCENES = [
+/* ── 第一章 ── */
+{c:0,q:"q01",a:[5,5,4,4,4,5,3,3,1,3,3,2],
+ who:"父",txt:"仕事から帰った父が、うすくなった給料の袋を見ている。\n「なあ。なんでおれたち、こんなに働いて、こんなに苦しいんだろうな」",
+ o:[{v:5,t:"「誰が工場を持っていて、誰が働いているのか。まずそこを調べてみよう」",g:{ri:3}},
+    {v:4,t:"「お金がどこへ流れているか追えば、たぶん理由が見えてくる」",g:{ri:2}},
+    {v:2,t:"「理由はひとつじゃないよ。街の空気とか、あきらめとか、そういうのもある」",g:{ka:2}},
+    {v:1,t:"「……まず、父さんの話をちゃんと聞かせてほしい。数字より先に」",g:{ko:2,wa:1}}]},
+
+{c:0,q:"q02",a:[5,5,5,4,5,4,2,2,5,1,2,2],
+ who:"ミナ",txt:"印刷工の娘ミナが、インクだらけの手で聞いてきた。\n「ねえ。この街を変えられる人がいるとしたら、誰だと思う？」",
+ o:[{v:5,t:"「ここで働いてる人たちだ。工場が止まれば、街も会社も止まる」",g:{to:2,ri:1}},
+    {v:4,t:"「働いてる人が中心だと思う。でも、その人たちだけじゃ足りない」",g:{to:1,wa:1,ri:1}},
+    {v:2,t:"「工場の中より、外に追い出された人たちのほうが動くかもしれない」",g:{ka:2}},
+    {v:1,t:"「仕事にもつけない人たち。失うものがない人たちだと思う」",g:{yu:2,ka:1}}]},
+
+{c:0,q:"q16",a:[3,4,1,4,3,3,4,5,3,5,5,5],
+ who:"港",txt:"港に立つ。この街で作った鉄が、毎日、船で〈本国〉へ運ばれていく。\n本国の街は明るくて、道が石で舗装されているらしい。",
+ o:[{v:5,t:"あの明るさは、この街から運び出したものでできている",g:{ri:2,ka:1}},
+    {v:4,t:"たぶん、つながっている。全部ではないにしても",g:{ri:2}},
+    {v:2,t:"向こうにも苦しい人はいるはずだ。そう単純ではない",g:{wa:2}},
+    {v:1,t:"向こうが発展したのは、技術と努力の結果じゃないだろうか",g:{wa:1,ri:1}}]},
+
+{c:0,q:"q18",a:[2,2,2,3,2,2,3,4,2,5,5,4],
+ who:"親方",txt:"川向こうの区から来た人たちは、同じ仕事をしても賃金が半分だ。\n親方が言う。「あいつらは俺たちとは違うからな」",
+ o:[{v:5,t:"「違うことにしておけば、安く使えるからでしょう」",g:{ri:3}},
+    {v:4,t:"「差別と賃金は、どこかでつながっている気がします」",g:{ri:2}},
+    {v:2,t:"「差別は差別、賃金は賃金。別々に直せばいいと思います」",g:{wa:2}},
+    {v:1,t:"「昔からの習慣ですよね。お金の話とは別だと思います」",g:{wa:1,ka:1}}]},
+
+/* ── 第二章 ── */
+{c:1,q:"q04",a:[2,2,5,1,1,1,1,1,2,1,2,1],
+ who:"広場",txt:"街に〈評議会〉ができるという。選挙で代表を選べるらしい。\n候補者の顔ぶれには、会社の息のかかった者も並んでいる。",
+ o:[{v:5,t:"まず選挙だ。代表を送りこめば、法律のほうから変えられる",g:{wa:3}},
+    {v:4,t:"やってみる価値はある。使えるものは何でも使おう",g:{wa:2}},
+    {v:2,t:"議席を取っても、本当に決めているのは会社のままだ",g:{to:1,ka:1}},
+    {v:1,t:"あれは、怒りをおとなしくさせるための仕掛けだ",g:{yu:2,ka:1}}]},
+
+{c:1,q:"q15",a:[2,2,5,1,1,1,1,1,3,1,3,2],
+ who:"老人たち",txt:"十年前、この街で暴動があった。三十人が死んで、結局なにも変わらなかった──\n大人たちは、その話をするとき必ず声を落とす。",
+ o:[{v:5,t:"力ずくでやれば、必ず誰かが払う。十年前がその証拠だ",g:{wa:3}},
+    {v:4,t:"できるかぎり、血を流さない道をさがすべきだ",g:{wa:2}},
+    {v:2,t:"向こうは撃ってくる。こちらだけ手を縛るのはおかしい",g:{yu:2}},
+    {v:1,t:"あの三十人は無駄じゃない。おびえていたら永久に変わらない",g:{yu:3}}]},
+
+{c:1,q:"q07",a:[3,5,3,2,3,1,4,3,3,4,5,4],
+ who:"急報",txt:"第三工場の女工たちが、突然いっせいに手を止めた。\n誰の指示でもない。集まりの年長者たちは「勝手に動くな」と言っている。",
+ o:[{v:5,t:"あの人たちのほうが正しい。動きだした力を信じよう",g:{ka:2,yu:1}},
+    {v:4,t:"まず話を聞きに行こう。止めるのは違う",g:{ka:1,wa:2}},
+    {v:2,t:"気持ちはわかる。でも、ばらばらだと潰される",g:{to:2}},
+    {v:1,t:"合図を待つべきだった。統率のない行動は、敵を助ける",g:{to:3}}]},
+
+{c:1,q:"q24",a:[4,4,3,5,5,5,5,4,3,3,2,1],
+ who:"祈りの家",txt:"〈祈りの家〉には毎晩、たくさんの人が集まる。\n世話人の老カナメは、いつもこう説く。「耐えなさい。いつか報われます」",
+ o:[{v:5,t:"あれは、あきらめさせているだけだ",g:{ri:2,yu:1}},
+    {v:4,t:"なぐさめにはなる。でも、それだけでは何も変わらない",g:{ri:1,wa:1}},
+    {v:2,t:"耐えろとは言うけれど、あそこは人が集まれる唯一の場所でもある",g:{ko:2}},
+    {v:1,t:"あそこで本当に語られているのは、我慢ではなく〈正しさ〉のほうだ",g:{ko:3}}]},
+
+/* ── 第三章 ── */
+{c:2,q:"q06",a:[2,3,1,5,5,5,5,3,4,2,2,2],
+ who:"集まり",txt:"集まりが大きくなってきた。\n誰かが言い出す。「規約を作ろう。役割と、指揮系統を決めよう」",
+ o:[{v:5,t:"必要だ。訓練された芯がなければ、怒りは散って消える",g:{to:3}},
+    {v:4,t:"ある程度の決まりはいる。ないよりずっといい",g:{to:2}},
+    {v:2,t:"決まりを作った瞬間に、上と下ができてしまう",g:{ka:2}},
+    {v:1,t:"指揮系統なんていらない。必要なことは現場が決める",g:{yu:2,ka:1}}]},
+
+{c:2,q:"q12",a:[4,5,5,2,4,1,2,3,4,3,5,4],
+ who:"会議",txt:"会議が割れた。少数派が別の案を出しつづけている。\n「時間の無駄だ、黙らせよう」という声が上がった。",
+ o:[{v:5,t:"反対意見のない集まりは、もう死んでいる",g:{ka:2,wa:1}},
+    {v:4,t:"聞くだけ聞こう。決めるのはそのあとでいい",g:{wa:2}},
+    {v:2,t:"議論は大事だ。でも、決まったら従うべきだ",g:{to:2}},
+    {v:1,t:"いまは割れている場合じゃない。まとめる",g:{to:3}}]},
+
+{c:2,q:"q29",a:[2,1,2,4,2,5,4,3,3,3,2,3],
+ who:"ゴルド",txt:"守備隊が街に増えた。銃口はこちらを向いている。\nそんなときに限って、仲間うちで路線の対立が起きている。",
+ o:[{v:5,t:"外に銃口がある。まず内側をひとつにする",g:{to:3}},
+    {v:4,t:"対立は後回しでいい。いまは団結が先だ",g:{to:2}},
+    {v:2,t:"敵がいるからこそ、内側は自由でなければ持たない",g:{ka:2}},
+    {v:1,t:"「敵がいる」は、いつだって異論を封じる口実に使われてきた",g:{ka:2,ko:1}}]},
+
+{c:2,q:"q21",a:[2,2,3,2,3,2,4,3,5,3,4,5],
+ who:"学校",txt:"会社は学校も新聞も持っている。\n子どもたちは「会社があるから食べていける」と教わって育つ。",
+ o:[{v:5,t:"まず学校と新聞を取り返す。ここが本当の戦場だ",g:{ka:3}},
+    {v:4,t:"教育は大事だ。ほかのことと並行してやろう",g:{ka:2}},
+    {v:2,t:"大事だけど、腹をすかせている人に本は配れない",g:{wa:1,to:1}},
+    {v:1,t:"そんな悠長なことをしている間に、人が死んでいく",g:{yu:3}}]},
+
+/* ── 第四章 ── */
+{c:3,q:"q03",a:[2,2,1,3,2,2,5,5,4,5,3,4],
+ who:"トーラ",txt:"城壁の外から、畑を取り上げられた村人たちが流れこんでくる。\n村から来た少年トーラも、その一人だ。",
+ o:[{v:5,t:"あの人たちこそ、いちばん大きな力になる。失うものがないから",g:{yu:2,ka:1}},
+    {v:4,t:"村の人たちの力は無視できない",g:{ka:2}},
+    {v:2,t:"気持ちはわかる。でも工場を止めるほうが会社にはこたえる",g:{to:2}},
+    {v:1,t:"まとまりのない人たちだ。まず工場から固めるべきだ",g:{to:2,ri:1}}]},
+
+{c:3,q:"q14",a:[1,1,1,2,1,2,5,3,2,3,2,2],
+ who:"トーラ",txt:"守備隊が強すぎて、街の中では身動きが取れない。\nトーラが言う。「山の村なら、会社の目は届かない」",
+ o:[{v:5,t:"山に拠点を作ろう。十年でも二十年でもかけて育てる",g:{to:2,yu:1}},
+    {v:4,t:"街の外に足場を持つのは、いい考えだ",g:{to:1,yu:1}},
+    {v:2,t:"時間をかけすぎると、街の人たちが先に潰される",g:{yu:2}},
+    {v:1,t:"逃げてどうする。戦うべき場所は、ここだ",g:{yu:2,to:1}}]},
+
+{c:3,q:"q17",a:[4,1,2,5,4,4,5,5,4,5,5,5],
+ who:"川向こう",txt:"川向こうの区の人たちが声を上げた。「自分たちの言葉と土地を返せ」。\n仲間の一人が言う。「それは俺たちの問題じゃない」",
+ o:[{v:5,t:"同じ闘いだ。あの人たちが自由でなければ、こちらも自由じゃない",g:{ko:2,ka:1}},
+    {v:4,t:"別々に見えるけれど、根っこはつながっている",g:{ka:2}},
+    {v:2,t:"気持ちはわかる。でも、いまは工場の問題に集中したい",g:{to:2}},
+    {v:1,t:"あれは別の話だ。手を広げると、ばらばらにされる",g:{to:1,ri:1}}]},
+
+{c:3,q:"q23",a:[1,1,2,1,1,1,1,2,2,3,3,5],
+ who:"老カナメ",txt:"老カナメが立ち上がった。「耐えろとは、もう言わない」。\n祈りの家の扉が、集会場として開かれた。その夜、いちばん人が集まった。",
+ o:[{v:5,t:"あの言葉が、いちばん多くの人を立たせた。信じる力は闘いを支える",g:{ko:3}},
+    {v:4,t:"信仰が力になることもある。あの人を見ればわかる",g:{ko:2}},
+    {v:2,t:"あの人は立派だ。でもそれは信仰のおかげじゃなく、人柄だと思う",g:{ri:2}},
+    {v:1,t:"扉が開いたのはいい。だが祈りそのものは、闘いとは関係ない",g:{ri:2,yu:1}}]},
+
+/* ── 第五章 ── */
+{c:4,q:"q13",a:[1,1,1,2,2,2,2,5,1,4,2,3],
+ who:"作戦",txt:"十数人で、山側から守備隊の倉庫を襲えるという話が出た。\n「成功すれば、街じゅうが動く」",
+ o:[{v:5,t:"やろう。こちらが動けば、条件はあとからついてくる",g:{yu:3}},
+    {v:4,t:"うまくいけば大きい。かけてみる価値はある",g:{yu:2}},
+    {v:2,t:"十数人では潰されるだけだ。人を集めてからにしよう",g:{to:2}},
+    {v:1,t:"少数の突出は、いつも残りの人たちを危険にさらす",g:{to:1,wa:2}}]},
+
+{c:4,q:"q25",a:[2,3,4,1,2,1,2,4,3,4,4,5],
+ who:"前夜",txt:"作戦の前の夜。誰かが問う。「この道で、勝てるのか」\n別の誰かが問う。「勝ち負けの前に、これは正しいのか」",
+ o:[{v:5,t:"勝てるかどうかより先に、正しいかどうかだ",g:{ko:3}},
+    {v:4,t:"両方いる。でも最後に決めるのは良心のほうだ",g:{ko:2}},
+    {v:2,t:"気持ちは大事だ。でも勝てない道を選べば、人が死ぬ",g:{ri:2}},
+    {v:1,t:"正しさは気分じゃない。何が起きるかを冷静に読むことだ",g:{ri:3}}]},
+
+{c:4,q:"q28",a:[2,3,1,4,5,2,4,5,3,4,3,4],
+ who:"年長者",txt:"「この街はまだ貧しい。まずは会社と手を組んで豊かになる。\n新しい社会の話は、そのあとだ」──年長者がそう言った。",
+ o:[{v:5,t:"順番なんて待たない。ここから一気に、別の社会へ行ける",g:{yu:2,ka:1}},
+    {v:4,t:"段階を飛ばすことはできると思う",g:{yu:1,ka:1}},
+    {v:2,t:"準備なしに進めば、すぐ壊れる",g:{to:2}},
+    {v:1,t:"まず力をつける。順番を飛ばせば、必ずしっぺ返しが来る",g:{to:2,ri:1}}]},
+
+{c:4,q:"q10",a:[5,5,2,4,5,1,2,5,3,3,4,4],
+ who:"使者",txt:"街が動きはじめた。だが海の向こうには〈本国〉の艦隊がいる。\n同時に、よその街からも使者が来ている。「そちらはどうなっている」と。",
+ o:[{v:5,t:"この街だけでは守れない。すべての街に広げるしかない",g:{yu:2,ka:1}},
+    {v:4,t:"外へ広げることを、いまから考えておいたほうがいい",g:{ka:2}},
+    {v:2,t:"まず自分たちの街を固めるのが先だ",g:{to:2}},
+    {v:1,t:"よその心配より、ここを守り抜くことだ",g:{to:3}}]},
+
+/* ── 第六章 ── */
+{c:5,q:"q08",a:[3,2,1,5,4,5,5,4,4,4,2,3],
+ who:"その朝",txt:"会社は倒れた。旗が屋根に上がった。\nだが元の幹部たちが裏で動き、食料の流れが止まっている。",
+ o:[{v:5,t:"しばらくは強い権力がいる。でなければ、すぐ引き戻される",g:{to:3}},
+    {v:4,t:"当面は、強い中心が必要だと思う",g:{to:2}},
+    {v:2,t:"権力を作れば、それ自体が新しい支配になる",g:{ka:2}},
+    {v:1,t:"工場ごと、区ごとの話し合いで決めていく。中心はいらない",g:{ka:2,ko:1}}]},
+
+{c:5,q:"q09",a:[1,1,3,2,1,5,4,1,3,3,2,3],
+ who:"手紙",txt:"隣の街から手紙が届いた。「こちらでも始まった。応援に来てほしい」。\nだが、この街もまだ危うい。",
+ o:[{v:5,t:"まずこの街を完成させる。それが結局いちばん確かだ",g:{to:3}},
+    {v:4,t:"こちらを固めるのが先だ。余裕ができたら助けに行く",g:{to:2}},
+    {v:2,t:"向こうが潰されれば、次はこちらだ。行くべきだ",g:{yu:2}},
+    {v:1,t:"壁の中だけの自由は、いずれ壁ごと壊される。すぐ向かおう",g:{yu:3,ko:1}}]}
+];
+
+/* ═══════ state ═══════ */
+const STORE = "haino-machi-v1";
+let step = -1;                    /* -1 タイトル / 0.. 場面 / SCENES.length 結果 */
+let picks = {};                   /* q -> v */
+let stats = {}; SK.forEach(k => stats[k] = 0);
+let shownChap = -1;
+try { const s = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (s && s.picks) { picks = s.picks; stats = s.stats; step = s.step; shownChap = s.shownChap; } } catch (e) {}
+function save(){ try { localStorage.setItem(STORE, JSON.stringify({ picks, stats, step, shownChap })); } catch (e) {} }
+function reset(){ picks = {}; SK.forEach(k => stats[k] = 0); step = -1; shownChap = -1; save(); }
+
+const stage = document.getElementById("stage");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+
+/* ═══════ 灰が降る背景 ═══════ */
+(function ash(){
+  const cv = document.getElementById("ash"), cx = cv.getContext("2d");
+  let W, H, bits = [];
+  function size(){
+    W = cv.width = innerWidth * devicePixelRatio; H = cv.height = innerHeight * devicePixelRatio;
+    cv.style.width = innerWidth + "px"; cv.style.height = innerHeight + "px";
+    bits = Array.from({ length: Math.min(90, Math.round(innerWidth / 7)) }, () => ({
+      x: Math.random() * W, y: Math.random() * H, r: (Math.random() * 1.6 + .5) * devicePixelRatio,
+      s: (Math.random() * .28 + .07) * devicePixelRatio, d: Math.random() * .22 - .11, o: Math.random() * .3 + .07
+    }));
+  }
+  size(); addEventListener("resize", size);
+  function frame(){
+    cx.clearRect(0, 0, W, H);
+    const gd = cx.createLinearGradient(0, 0, 0, H);
+    gd.addColorStop(0, "#141A28"); gd.addColorStop(.55, "#0E111A"); gd.addColorStop(1, "#07090F");
+    cx.fillStyle = gd; cx.fillRect(0, 0, W, H);
+    for (const b of bits){
+      cx.globalAlpha = b.o; cx.fillStyle = "#C9CEE0";
+      cx.beginPath(); cx.arc(b.x, b.y, b.r, 0, 6.284); cx.fill();
+      if (!RM){ b.y += b.s; b.x += b.d; if (b.y > H + 4){ b.y = -4; b.x = Math.random() * W; } }
+    }
+    cx.globalAlpha = 1;
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+
+/* ═══════ タイプライター ═══════ */
+let typer = null;
+function type(el, text, done){
+  if (typer) { clearInterval(typer); typer = null; }
+  if (RM){ el.textContent = text; done && done(); return; }
+  el.textContent = ""; let i = 0;
+  const finish = () => { clearInterval(typer); typer = null; el.textContent = text; done && done(); };
+  el.__skip = finish;
+  typer = setInterval(() => {
+    i++; el.textContent = text.slice(0, i);
+    if (i >= text.length) finish();
+  }, 26);
+}
+
+/* ═══════ 描画 ═══════ */
+function render(){
+  if (step === -1) return title();
+  if (step >= SCENES.length) return result();
+  const sc = SCENES[step];
+  if (sc.c !== shownChap) return chapter(sc.c);
+  return scene(step);
+}
+
+function title(){
+  stage.innerHTML = `
+  <div class="title">
+    <p class="sub">せんたく で わかる</p>
+    <h1>灰の街</h1>
+    <p class="en">A S H   T O W N</p>
+    <p class="tag">きみは十五歳。煙にかすむ工場の街で、これから二十二回の選択をする。<br>
+      その選び方が、歴史に実在した十二人の革命家の誰にいちばん近いかを教えてくれる。</p>
+    <div class="btnrow">
+      <button class="btn" id="start">${Object.keys(picks).length ? "つづきから" : "はじめる"}</button>
+      ${Object.keys(picks).length ? `<button class="btn ghost" id="new">はじめから</button>` : ""}
+    </div>
+    <p class="small" style="margin-top:26px;font-size:.78rem;color:var(--txt3)">
+      むずかしい言葉は出てきません。正解もありません。</p>
+  </div>`;
+  document.getElementById("start").onclick = () => { if (step === -1) step = 0; render(); };
+  const nb = document.getElementById("new");
+  if (nb) nb.onclick = () => { reset(); step = 0; render(); };
+}
+
+function chapter(ci){
+  const c = CHAPTERS[ci];
+  stage.innerHTML = `
+  <div class="chap">
+    <p class="n">${c.n}</p>
+    <h2>${esc(c.t)}</h2>
+    <div class="line"></div>
+    <p class="tag small" style="margin:24px auto 0;max-width:24em;white-space:pre-line">${esc(c.lead)}</p>
+    <div class="btnrow"><button class="btn" id="go">すすむ</button></div>
+  </div>`;
+  document.getElementById("go").onclick = () => { shownChap = ci; save(); render(); };
+}
+
+/* 選択肢の並び順。場面ごとに変えて「いつも一番上」が同じ答えにならないようにする。
+   各並びの中では確信の強さが順に並ぶので、読んでちぐはぐにはならない。 */
+const ORD = [[0,1,2,3],[3,2,1,0],[1,0,3,2],[2,3,0,1]];
+const ordOf = i => ORD[i % ORD.length];
+
+function scene(i){
+  const sc = SCENES[i];
+  const ord = ordOf(i);
+  stage.innerHTML = `
+  ${hud(i)}
+  <div class="win" id="win">
+    <p class="who">${esc(sc.who)}</p>
+    <p class="body" id="body"></p>
+    <span class="tapnote" id="tap">▼ tap</span>
+  </div>
+  <div id="chbox"></div>`;
+
+  const body = document.getElementById("body");
+  const box = document.getElementById("chbox");
+  const tap = document.getElementById("tap");
+  const showChoices = () => {
+    tap.style.display = "none";
+    box.innerHTML = `<div class="choices">${ord.map(n =>
+      `<button class="ch" data-n="${n}"><span class="cur">▶</span><span>${esc(sc.o[n].t)}</span></button>`).join("")}</div>`;
+    box.querySelectorAll(".ch").forEach(b => { b.onclick = () => choose(i, +b.dataset.n, b); });
+  };
+  type(body, sc.txt, showChoices);
+  document.getElementById("win").onclick = () => { if (body.__skip) body.__skip(); };
+}
+
+function hud(i){
+  const mx = Math.max(4, ...SK.map(k => stats[k]));
+  return `<div class="hud">
+    <div class="hudtop"><span>${esc(CHAPTERS[SCENES[i].c].n)}　${esc(CHAPTERS[SCENES[i].c].t)}</span>
+      <span>${String(i + 1).padStart(2,"0")} / ${SCENES.length}</span></div>
+    <div class="stats">${SK.map(k => `<div class="stat" id="st-${k}" style="--sc:${ST[k].c}">
+      <b>${ST[k].n}</b><div class="bar"><i style="width:${stats[k] / mx * 100}%"></i></div><u>${stats[k]}</u>
+    </div>`).join("")}</div></div>`;
+}
+
+function choose(i, n, btn){
+  const sc = SCENES[i], o = sc.o[n];
+  if (picks["__lock"]) return;
+  picks["__lock"] = 1;
+  picks[sc.q] = o.v;
+  for (const k in o.g) stats[k] += o.g[k];
+  save();
+
+  btn.parentElement.querySelectorAll(".ch").forEach(b => { b.disabled = true; b.style.opacity = b === btn ? "1" : ".35"; });
+  btn.classList.add("picked");
+  btn.parentElement.insertAdjacentHTML("afterend",
+    `<div class="gain">${Object.entries(o.g).map(([k, v]) =>
+      `<span style="--gc:${ST[k].c}">${ST[k].n} +${v}</span>`).join("")}</div>`);
+
+  /* HUD を更新 */
+  const mx = Math.max(4, ...SK.map(k => stats[k]));
+  SK.forEach(k => {
+    const el = document.getElementById("st-" + k);
+    if (!el) return;
+    el.querySelector("i").style.width = (stats[k] / mx * 100) + "%";
+    el.querySelector("u").textContent = stats[k];
+    if (o.g[k]) { el.classList.add("up"); setTimeout(() => el.classList.remove("up"), 520); }
+  });
+
+  setTimeout(() => { delete picks["__lock"]; step = i + 1; save(); render(); window.scrollTo(0, 0); }, RM ? 260 : 760);
+}
+
+/* ═══════ 判定 ═══════ */
+const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+function corr(a, b){
+  const ma = mean(a), mb = mean(b);
+  let n = 0, da = 0, db = 0;
+  for (let i = 0; i < a.length; i++){ n += (a[i]-ma)*(b[i]-mb); da += (a[i]-ma)**2; db += (b[i]-mb)**2; }
+  return (da && db) ? n / Math.sqrt(da * db) : 0;
+}
+
+function result(){
+  const u = SCENES.map(s => picks[s.q] || 3);
+  const usd = Math.sqrt(u.reduce((a, x) => a + (x - mean(u))**2, 0) / u.length);
+  if (usd < 0.3){
+    stage.innerHTML = `<div class="chap">
+      <p class="n">＊</p>
+      <h2>まだ、決まらない。</h2>
+      <p class="tag small" style="margin:24px auto 0;max-width:24em">きみの選択は、ぜんぶ同じ強さだった。
+      それでは、どの人に近いかを比べることができない。<br><br>
+      賛成できることと、できないこと。そこにはっきり差をつけて、もう一度歩いてみてほしい。</p>
+      <div class="btnrow"><button class="btn" id="redo">はじめから</button></div></div>`;
+    document.getElementById("redo").onclick = () => { reset(); render(); window.scrollTo(0, 0); };
+    return;
+  }
+  const ranked = PEOPLE.map((p, pi) => {
+    const v = SCENES.map(s => s.a[pi]);
+    const gaps = SCENES.map((s, j) => ({ s, u:u[j], t:v[j], d:Math.abs(u[j]-v[j]) }));
+    return { p, gaps, score: Math.round((corr(u, v) + 1) / 2 * 100) };
+  }).sort((a, b) => b.score - a.score);
+
+  const top = ranked[0], rival = ranked[ranked.length - 1];
+  const order = SK.slice().sort((a, b) => stats[b] - stats[a]);
+  const key = [order[0], order[1]].sort().join(",");
+  const ttl = TITLES[key] || ["灰の街の子","まだ形になっていない。それは弱さではない。"];
+  const mx = Math.max(1, ...SK.map(k => stats[k]));
+
+  /* 導き手と最も響き合った選択 */
+  const echo = top.gaps.filter(g => g.d === 0)
+    .sort((a, b) => (Math.abs(b.u-3) + Math.abs(b.t-3)) - (Math.abs(a.u-3) + Math.abs(a.t-3))).slice(0, 3);
+  const clash = rival.gaps.sort((a, b) => b.d - a.d).slice(0, 2);
+  const pickText = g => g.s.o.find(o => o.v === g.u) ? g.s.o.find(o => o.v === g.u).t : "";
+
+  const share = ["【灰の街】",
+    `称号：${ttl[0]}`,
+    `導き手：${top.p.name}（${top.score}％）`,
+    `　2位 ${ranked[1].p.name} ${ranked[1].score}％／3位 ${ranked[2].p.name} ${ranked[2].score}％`,
+    `立ちはだかる者：${rival.p.name}（${rival.score}％）`,
+    `理${stats.ri} 和${stats.wa} 統${stats.to} 勇${stats.yu} 覚${stats.ka} 心${stats.ko}`].join("\n");
+
+  stage.innerHTML = `
+  <div class="stack g40" style="padding:30px 0">
+
+    <div class="clear">
+      <p class="k">＊ 物語は終わった ＊</p>
+      <h2>灰の街は、きみの選択を<br>おぼえている。</h2>
+    </div>
+
+    <div class="badge">
+      <p class="k">称号</p>
+      <p class="t">${esc(ttl[0])}</p>
+      <p class="d">${esc(ttl[1])}</p>
+    </div>
+
+    <div class="stack g14">
+      <p class="sect">さいごの能力値</p>
+      <div class="stats" style="gap:8px">${SK.map(k => `<div class="stat" style="--sc:${ST[k].c}">
+        <b style="font-size:1.3rem">${ST[k].n}</b>
+        <div class="bar" style="height:6px"><i style="width:${stats[k] / mx * 100}%"></i></div>
+        <u style="font-size:.7rem">${stats[k]}</u>
+        <u style="font-size:.56rem;letter-spacing:0">${ST[k].y}</u></div>`).join("")}</div>
+    </div>
+
+    <div class="stack g14">
+      <p class="sect">きみの導き手</p>
+      <div class="rank1" style="--pc:${top.p.c}">
+        <div class="top">MOST CLOSE　／　一致度 ${top.score}％</div>
+        <div class="in">
+          <div><p class="nm">${esc(top.p.name)}</p><p class="yr">${esc(top.p.yr)}</p></div>
+          <p class="pc">${top.score}<i>％ 一致</i></p>
+          <p class="bio"><b>${esc(top.p.one)}</b></p>
+          <p class="bio">${esc(top.p.bio)}</p>
+          <p class="yr">主な本：${esc(top.p.works)}</p>
+        </div>
+      </div>
+    </div>
+
+    ${echo.length ? `<div class="stack g14">
+      <p class="sect">この選択が、その人と同じだった</p>
+      ${echo.map(g => `<div class="echo" style="--pc:${top.p.c}">
+        <q>${esc(pickText(g))}</q>
+        <p class="w">${esc(CHAPTERS[g.s.c].n)}　${esc(g.s.who)}の場面</p></div>`).join("")}
+    </div>` : ""}
+
+    <div class="stack g14">
+      <p class="sect">ならんで歩く二人</p>
+      ${ranked.slice(1, 3).map(x => `<div class="mini" style="--pc:${x.p.c}">
+        <span class="nm">${esc(x.p.name)}</span><span></span><span class="pc">${x.score}％</span>
+        <p class="bio">${esc(x.p.one)}</p></div>`).join("")}
+    </div>
+
+    <div class="stack g14">
+      <p class="sect">立ちはだかる者</p>
+      <div class="rival">
+        <p class="k mono" style="font-size:.62rem;letter-spacing:.2em;color:var(--txt3)">MOST FAR</p>
+        <p class="nm">${esc(rival.p.name)}</p>
+        <p class="pc">${rival.score}<i>％ 一致</i></p>
+        <p class="small" style="margin-top:12px">${esc(rival.p.one)}</p>
+        ${clash.map(g => `<div class="echo" style="--pc:var(--txt3);margin-top:14px">
+          <q>${esc(pickText(g))}</q>
+          <p class="w">きみはこう選んだ。${esc(rival.p.name.replace(/^.*・/, ""))}なら、逆を選んだだろう。</p></div>`).join("")}
+        <p class="small" style="margin-top:16px">この人は「まちがった人」ではない。きみといちばん考えが食いちがう人だ。
+          自分がどこに立っているかは、近い人よりも、こういう相手を見たほうがはっきりわかる。</p>
+      </div>
+    </div>
+
+    <div class="stack g14">
+      <p class="sect">十二人ぜんいんとの距離</p>
+      <div class="tbl">${ranked.map((x, i) => `<div style="--pc:${x.p.c}">
+        <span class="r">${i + 1}</span><span class="nm">${esc(x.p.name)}</span>
+        <span class="bb"><i style="--w:${x.score}%;--d:${(i * .04).toFixed(2)}s"></i></span>
+        <span class="pc">${x.score}％</span></div>`).join("")}</div>
+      <p class="small">100が「考え方の形がそっくり」、50が「関係なし」、0が「まるで正反対」。</p>
+    </div>
+
+    <div class="share">
+      <p class="sect" style="margin-bottom:12px">ともだちに見せる</p>
+      <pre id="sharetext">${esc(share)}</pre>
+      <div class="btnrow" style="margin:0;justify-content:flex-start">
+        <button class="btn ghost" id="copy">コピー<span class="toast" id="toast"></span></button>
+        <button class="btn" id="again">もう一度あそぶ</button>
+      </div>
+    </div>
+
+    <div class="note">
+      <p class="sect" style="margin-bottom:12px">さいごに</p>
+      <ul>
+        <li>十二人の答えは、その人が書いた本や実際にやったことから推測したものだ。本人に聞いたわけではない。</li>
+        <li>一致度が高いからといって、その人のやったこと全部が正しいわけではない。とくにスターリンの数字は、組織のつくり方が似ているという意味であって、その結果まで認めることではない。</li>
+        <li>誰に近いかは、年齢や経験で変わっていく。いまのきみの答えだ、というだけのこと。</li>
+        <li>気になった人がいたら、その人の本をひとつ読んでみてほしい。この診断より、そちらのほうがずっとおもしろい。</li>
+      </ul>
+    </div>
+
+    <p class="foot">灰の街 ── 全22場面・12人<br>実在の思想家・革命家の立場をもとにした架空の物語です</p>
+  </div>`;
+
+  document.getElementById("copy").onclick = () => {
+    const t = document.getElementById("toast");
+    const txt = document.getElementById("sharetext").textContent;
+    const ok = () => { t.textContent = "コピーした！"; setTimeout(() => t.textContent = "", 2200); };
+    const ng = () => { t.textContent = "長おしで選んでね"; setTimeout(() => t.textContent = "", 3200); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, ng);
+    else ng();
+  };
+  document.getElementById("again").onclick = () => { reset(); render(); window.scrollTo(0, 0); };
+}
+
+/* 1〜4キーでも選べる */
+document.addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const n = +e.key;
+  if (n >= 1 && n <= 4){
+    const b = stage.querySelectorAll(".ch")[n - 1];
+    if (b && !b.disabled) { e.preventDefault(); b.click(); }
+  } else if (e.key === " " || e.key === "Enter"){
+    const body = document.getElementById("body");
+    if (body && body.__skip) { e.preventDefault(); body.__skip(); }
+  }
+});
+
+render();
+</script>
